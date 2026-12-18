@@ -1,0 +1,33 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-padding-top: 7.5rem;
+    background-color: #0b0f14;
+    color: #f1f5f9;
+  }
+}
+
+.bg-architectural-grid {
+  background-image:
+    linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
+  background-size: 44px 44px;
+}
+
+.bg-blueprint-radial {
+  background: radial-gradient(circle at 22% 18%, rgba(217, 155, 38, 0.14), transparent 46%),
+    radial-gradient(circle at 82% 24%, rgba(56, 189, 248, 0.08), transparent 42%);
+}
+
+.gardner-scroll {
+  height: 620svh;
+}
+
+@media (min-width: 768px) {
+  .gardner-scroll {
+    height: 560svh;
+  }
+}
