@@ -19,6 +19,7 @@ import {
   BUS_ROUTING,
 } from "../lib/ghlIntakeContract";
 import { submitGhlLeadDryRunSafe, type BusSubmitResult } from "../lib/integrationBusClient";
+import { fetchLiveOAuthStatus, isStaticGithubPagesHost } from "../lib/xvosConnections";
 import {
   inspectPlanFile,
   formatBytes,
@@ -59,6 +60,30 @@ export const CrossBrandIntake: React.FC<CrossBrandIntakeProps> = ({
   const [smsConsent, setSmsConsent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [busResult, setBusResult] = useState<BusSubmitResult | null>(null);
+  const [liveRelayStatus, setLiveRelayStatus] = useState<"unknown" | "live" | "not_configured" | "static">(() =>
+    isStaticGithubPagesHost() ? "static" : "unknown"
+  );
+  const [liveSubmitResult, setLiveSubmitResult] = useState<{
+    mode: "live" | "not_configured" | "error";
+    leadId?: string;
+    message: string;
+  } | null>(null);
+
+  useEffect(() => {
+    if (isStaticGithubPagesHost()) return;
+    let active = true;
+    void fetchLiveOAuthStatus().then((res) => {
+      if (!active) return;
+      if (!res) {
+        setLiveRelayStatus("static");
+      } else {
+        setLiveRelayStatus(res.providers["ghl-contex"]?.configured ? "live" : "not_configured");
+      }
+    });
+    return () => {
+      active = false;
+    };
+  }, []);
   const [submittedAt, setSubmittedAt] = useState<string | null>(null);
   const [prefilledFromCard, setPrefilledFromCard] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
@@ -129,6 +154,51 @@ export const CrossBrandIntake: React.FC<CrossBrandIntakeProps> = ({
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setSubmitting(true);
+    setLiveSubmitResult(null);
+
+    if (!isStaticGithubPagesHost() && liveRelayStatus === "live") {
+      try {
+        const res = await fetch("/api/intake", {
+          method: "POST",
+          credentials: "same-origin",
+          headers: { "Content-Type": "application/json", Accept: "application/json" },
+          body: JSON.stringify(ghlPayload),
+        });
+        const data = (await res.json()) as {
+          ok?: boolean;
+          mode?: "live" | "not_configured";
+          leadId?: string;
+          status?: number;
+          message?: string;
+          error?: string;
+        };
+        if (res.ok && data.ok && data.mode === "live") {
+          setLiveSubmitResult({
+            mode: "live",
+            leadId: data.leadId,
+            message: "Submitted to GoHighLevel live relay",
+          });
+          setBusResult(null);
+          setSubmittedAt(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" }));
+          setSubmitting(false);
+          return;
+        }
+        if (res.ok && data.mode === "not_configured") {
+          setLiveRelayStatus("not_configured");
+        } else if (!res.ok) {
+          setLiveSubmitResult({
+            mode: "error",
+            leadId: data.leadId,
+            message: data.error ?? "Intake relay returned an error. Please try again.",
+          });
+          setSubmitting(false);
+          return;
+        }
+      } catch {
+        // Fall back safely to local dry-run if /api/intake is unreachable
+      }
+    }
+
     // Shared-bus dry run only (mode: "dry_run"). No GoHighLevel webhook, SMS or email is sent.
     const { ghlContractPayload, routing, planPackage: plan, ...core } = busEnvelope;
     const result = await submitGhlLeadDryRunSafe({
@@ -179,7 +249,7 @@ export const CrossBrandIntake: React.FC<CrossBrandIntakeProps> = ({
 
           <div className="inline-flex items-center gap-2 self-start rounded-lg border border-emerald-500/30 bg-emerald-500/10 px-3.5 py-2 font-mono text-xs text-emerald-300 lg:self-end">
             <Lock className="h-4 w-4 shrink-0" />
-            <span>Local Preview · Dry Run Only · Nothing Is Sent</span>
+            <span>{liveRelayStatus === "live" ? "Live Relay Active · GoHighLevel xclusiv" : "Local Preview · Dry Run Only · Nothing Is Sent"}</span>
           </div>
         </div>
 
@@ -381,6 +451,25 @@ export const CrossBrandIntake: React.FC<CrossBrandIntakeProps> = ({
                     : "Submit Investor Inquiry"}
                 </span>
               </button>
+
+              {liveSubmitResult && (
+                <div
+                  role="status"
+                  data-testid="live-intake-confirmation"
+                  className={`inline-flex items-center gap-2 rounded-lg border px-3 py-1.5 text-xs ${
+                    liveSubmitResult.mode === "live"
+                      ? "border-emerald-500/40 bg-emerald-500/10 text-emerald-300"
+                      : "border-red-500/40 bg-red-500/10 text-red-200"
+                  }`}
+                >
+                  {liveSubmitResult.mode === "live" ? <CheckCircle2 className="h-4 w-4" /> : <AlertTriangle className="h-4 w-4" />}
+                  <span>
+                    {liveSubmitResult.message}
+                    {liveSubmitResult.leadId ? <> · <span className="font-mono">{liveSubmitResult.leadId}</span></> : null}
+                    {submittedAt ? ` · ${submittedAt}` : ""}
+                  </span>
+                </div>
+              )}
 
               {submittedAt && busResult && (
                 <div
