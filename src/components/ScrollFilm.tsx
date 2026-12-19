@@ -705,10 +705,10 @@ export const ScrollFilm: React.FC<ScrollFilmProps> = ({ fallback = null, onPrima
                 )
               )}
             </div>
-            <div className="mt-1 flex items-center justify-between gap-3 text-[11px] text-white/75">
+            <div className="mt-1 flex flex-wrap items-center justify-between gap-x-3 gap-y-0.5 text-[11px] text-white/75 sm:flex-nowrap">
               <span
                 ref={hintRef}
-                className="flex items-center gap-2 font-mono text-[10px] font-medium uppercase tracking-[.12em] text-white sm:text-[11px] sm:tracking-[.16em]"
+                className="flex items-center gap-2 whitespace-nowrap font-mono text-[10px] font-medium uppercase tracking-[.12em] text-white sm:text-[11px] sm:tracking-[.16em]"
                 aria-live="polite"
               >
                 <ArrowDown
@@ -718,7 +718,7 @@ export const ScrollFilm: React.FC<ScrollFilmProps> = ({ fallback = null, onPrima
                 />
                 {loaded ? "Scroll to watch it built" : "Loading the film…"}
               </span>
-              <div className="flex items-center gap-4">
+              <div className="flex items-center gap-4 max-sm:ml-auto">
                 <button
                   onClick={() => setReelOpen(true)}
                   type="button"
