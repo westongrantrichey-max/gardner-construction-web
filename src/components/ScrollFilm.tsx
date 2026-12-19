@@ -565,7 +565,7 @@ export const ScrollFilm: React.FC<ScrollFilmProps> = ({ fallback = null, onPrima
       aria-label="Scroll through a Gardner Construction commercial campus being built from bare ground to turnkey dusk delivery"
     >
       <div
-        className="build-stage sticky top-0 h-[100svh] overflow-hidden bg-[#0b0f14] text-white"
+        className="build-stage sticky top-16 h-[calc(100svh-4rem)] overflow-hidden bg-[#0b0f14] text-white"
         data-build-beat={BEATS[beat].id}
       >
         <div className="build-picture absolute inset-0">
