@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowRight, Layers, Sparkles } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { assetUrl } from "../lib/assetUrl";
 
 const TOTAL_FRAMES = 280;
@@ -8,19 +8,21 @@ const ANCHOR_FRAMES = [1, 35, 70, 105, 140, 175, 210, 245, 280];
 const clamp = (n: number, min = 0, max = 1) => Math.min(max, Math.max(min, n));
 
 const frameUrl = (index1Based: number) =>
-  assetUrl(`/film/ground-up-frames/frame-${String(Math.min(TOTAL_FRAMES, Math.max(1, Math.round(index1Based)))).padStart(4, "0")}.webp`);
+  assetUrl(
+    `/film/ground-up-frames/frame-${String(
+      Math.min(TOTAL_FRAMES, Math.max(1, Math.round(index1Based)))
+    ).padStart(4, "0")}.webp`
+  );
 
 interface BuildStage {
   id: string;
   num: string;
   title: string;
   shortLabel: string;
-  /** Scroll progress [0..1] midpoint for jumping directly to this stage. */
   jumpProgress: number;
   range: [number, number];
   sheet: string;
   summary: string;
-  highlights: string[];
 }
 
 const STAGES: BuildStage[] = [
@@ -31,10 +33,9 @@ const STAGES: BuildStage[] = [
     shortLabel: "Site & Foundations",
     jumpProgress: 0.04,
     range: [0, 0.25],
-    sheet: "PHASE 01 · CIVIL & SUBGRADE",
+    sheet: "CIVIL & SUBGRADE",
     summary:
-      "Blueprint coordination, mass grading, underground utilities, storm drainage, drilled piers, and engineered commercial slab preparation.",
-    highlights: ["Blueprint Layout", "Civil & Utilities", "Engineered Slab"],
+      "Mass grading, underground utilities, storm drainage, drilled piers, and engineered commercial slab prep.",
   },
   {
     id: "concrete-tiltwall",
@@ -43,10 +44,9 @@ const STAGES: BuildStage[] = [
     shortLabel: "Concrete & Tilt-Wall",
     jumpProgress: 0.34,
     range: [0.25, 0.5],
-    sheet: "PHASE 02 · SLAB & PANELS",
+    sheet: "SLAB & PANELS",
     summary:
-      "High-load commercial flatwork, tilt-wall panel pours and crane lifts, masonry shells, and heavy-duty concrete paving aprons.",
-    highlights: ["Tilt-Wall Panels", "Commercial Flatwork", "Truck & Parking Aprons"],
+      "High-load commercial flatwork, tilt-wall panel pours and crane lifts, masonry shells, and heavy-duty paving aprons.",
   },
   {
     id: "structural-steel",
@@ -55,10 +55,9 @@ const STAGES: BuildStage[] = [
     shortLabel: "Structural Steel",
     jumpProgress: 0.62,
     range: [0.5, 0.75],
-    sheet: "PHASE 03 · RED-IRON & DRY-IN",
+    sheet: "RED-IRON & DRY-IN",
     summary:
-      "Red-iron structural steel framing, bar joists, metal roof decking, exterior wall cladding, and full building envelope dry-in.",
-    highlights: ["Red-Iron Erection", "Bar Joists & Decking", "Envelope Dry-In"],
+      "Red-iron structural steel framing, bar joists, metal roof decking, exterior cladding, and full envelope dry-in.",
   },
   {
     id: "finished-campus",
@@ -67,10 +66,9 @@ const STAGES: BuildStage[] = [
     shortLabel: "Finished Campus",
     jumpProgress: 0.94,
     range: [0.75, 1.01],
-    sheet: "PHASE 04 · TURNKEY DELIVERY",
+    sheet: "TURNKEY DELIVERY",
     summary:
-      "Architectural stone and metal facades, glass storefronts, MEP commissioning, striping, landscaping, and certificate-of-occupancy handoff.",
-    highlights: ["Storefront & MEP", "Final Striping", "Turnkey Handoff"],
+      "Architectural stone and metal facades, glass storefronts, MEP commissioning, striping, and certificate-of-occupancy handoff.",
   },
 ];
 
@@ -103,10 +101,14 @@ interface GroundUpScrollShowcaseProps {
   onRequestBid: () => void;
 }
 
-export const GroundUpScrollShowcase: React.FC<GroundUpScrollShowcaseProps> = ({ onRequestBid }) => {
+export const GroundUpScrollShowcase: React.FC<GroundUpScrollShowcaseProps> = ({
+  onRequestBid,
+}) => {
   const sectionRef = useRef<HTMLElement | null>(null);
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
-  const framesRef = useRef<(HTMLImageElement | null)[]>(new Array(TOTAL_FRAMES).fill(null));
+  const framesRef = useRef<(HTMLImageElement | null)[]>(
+    new Array(TOTAL_FRAMES).fill(null)
+  );
   const targetProgressRef = useRef(0);
   const currentProgressRef = useRef(0);
   const lastDrawnFrameRef = useRef(-1);
@@ -115,9 +117,7 @@ export const GroundUpScrollShowcase: React.FC<GroundUpScrollShowcaseProps> = ({ 
   const [reducedMotion, setReducedMotion] = useState(false);
   const [activeStageIdx, setActiveStageIdx] = useState(0);
   const [displayPct, setDisplayPct] = useState(0);
-  const [loadedFrames, setLoadedFrames] = useState(0);
 
-  // Detect prefers-reduced-motion
   useEffect(() => {
     const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
     const update = () => setReducedMotion(mq.matches);
@@ -137,7 +137,6 @@ export const GroundUpScrollShowcase: React.FC<GroundUpScrollShowcaseProps> = ({ 
 
     let img = frames[clamped];
     if (!img || !img.complete || !img.naturalWidth) {
-      // Search outward for nearest loaded frame so there is never a blank frame
       for (let d = 1; d < TOTAL_FRAMES; d++) {
         const prev = clamped - d >= 0 ? frames[clamped - d] : null;
         if (prev && prev.complete && prev.naturalWidth) {
@@ -164,7 +163,6 @@ export const GroundUpScrollShowcase: React.FC<GroundUpScrollShowcaseProps> = ({ 
     drawCover(ctx, img, cw, ch);
   }, []);
 
-  // Load a single 1-based frame index
   const loadSingleFrame = useCallback(
     (index1Based: number): Promise<void> =>
       new Promise((resolve) => {
@@ -177,9 +175,13 @@ export const GroundUpScrollShowcase: React.FC<GroundUpScrollShowcaseProps> = ({ 
         img.decoding = "async";
         img.onload = () => {
           framesRef.current[idx0] = img;
-          setLoadedFrames((c) => c + 1);
-          if (lastDrawnFrameRef.current === -1 || Math.abs(idx0 - lastDrawnFrameRef.current) <= 4) {
-            const targetIdx = Math.round(currentProgressRef.current * (TOTAL_FRAMES - 1));
+          if (
+            lastDrawnFrameRef.current === -1 ||
+            Math.abs(idx0 - lastDrawnFrameRef.current) <= 4
+          ) {
+            const targetIdx = Math.round(
+              currentProgressRef.current * (TOTAL_FRAMES - 1)
+            );
             drawFrameIndex(targetIdx);
             lastDrawnFrameRef.current = targetIdx;
           }
@@ -191,12 +193,17 @@ export const GroundUpScrollShowcase: React.FC<GroundUpScrollShowcaseProps> = ({ 
     [drawFrameIndex]
   );
 
-  // Immediately load anchor frames so first paint is instant
   useEffect(() => {
     let cancelled = false;
-    void Promise.all(ANCHOR_FRAMES.map((n) => (cancelled ? Promise.resolve() : loadSingleFrame(n)))).then(() => {
+    void Promise.all(
+      ANCHOR_FRAMES.map((n) =>
+        cancelled ? Promise.resolve() : loadSingleFrame(n)
+      )
+    ).then(() => {
       if (!cancelled) {
-        drawFrameIndex(Math.round(currentProgressRef.current * (TOTAL_FRAMES - 1)));
+        drawFrameIndex(
+          Math.round(currentProgressRef.current * (TOTAL_FRAMES - 1))
+        );
       }
     });
     return () => {
@@ -204,7 +211,6 @@ export const GroundUpScrollShowcase: React.FC<GroundUpScrollShowcaseProps> = ({ 
     };
   }, [loadSingleFrame, drawFrameIndex]);
 
-  // Progressively preload all 280 frames when section approaches viewport
   useEffect(() => {
     if (reducedMotion) return;
     const el = sectionRef.current;
@@ -228,7 +234,9 @@ export const GroundUpScrollShowcase: React.FC<GroundUpScrollShowcaseProps> = ({ 
       const BATCH = 8;
       for (let i = 0; i < queue.length; i += BATCH) {
         if (cancelled) break;
-        await Promise.all(queue.slice(i, i + BATCH).map((n) => loadSingleFrame(n)));
+        await Promise.all(
+          queue.slice(i, i + BATCH).map((n) => loadSingleFrame(n))
+        );
       }
     };
 
@@ -248,7 +256,6 @@ export const GroundUpScrollShowcase: React.FC<GroundUpScrollShowcaseProps> = ({ 
     };
   }, [reducedMotion, loadSingleFrame]);
 
-  // Scroll tracking + 60fps requestAnimationFrame lerp loop
   useEffect(() => {
     if (reducedMotion) return;
     const el = sectionRef.current;
@@ -306,187 +313,128 @@ export const GroundUpScrollShowcase: React.FC<GroundUpScrollShowcaseProps> = ({ 
     };
   }, [reducedMotion, drawFrameIndex]);
 
-  // Redraw canvas on resize
-  useEffect(() => {
-    const onResize = () => {
-      const idx = Math.round(currentProgressRef.current * (TOTAL_FRAMES - 1));
-      drawFrameIndex(idx);
-    };
-    window.addEventListener("resize", onResize, { passive: true });
-    return () => window.removeEventListener("resize", onResize);
-  }, [drawFrameIndex]);
-
   const jumpToStage = (stage: BuildStage, idx: number) => {
     if (reducedMotion) {
       setActiveStageIdx(idx);
       const frameIdx = Math.round(stage.jumpProgress * (TOTAL_FRAMES - 1));
       currentProgressRef.current = stage.jumpProgress;
       targetProgressRef.current = stage.jumpProgress;
-      setDisplayPct(Math.round(stage.jumpProgress * 100));
       drawFrameIndex(frameIdx);
       return;
     }
     const el = sectionRef.current;
     if (!el) return;
-    const rect = el.getBoundingClientRect();
-    const sectionTopDoc = window.scrollY + rect.top;
+    const sectionTop = el.getBoundingClientRect().top + window.scrollY;
     const scrollable = Math.max(1, el.offsetHeight - window.innerHeight);
-    const targetY = sectionTopDoc + scrollable * stage.jumpProgress;
-    window.scrollTo({ top: targetY, behavior: "smooth" });
+    window.scrollTo({
+      top: sectionTop + stage.jumpProgress * scrollable,
+      behavior: "smooth",
+    });
   };
 
   const activeStage = STAGES[activeStageIdx] ?? STAGES[0];
-  const reducedMotionFrameIdx = Math.max(
-    1,
-    Math.min(TOTAL_FRAMES, Math.round(activeStage.jumpProgress * (TOTAL_FRAMES - 1)) + 1)
+  const progressWidth = Math.max(
+    4,
+    reducedMotion ? ((activeStageIdx + 1) / STAGES.length) * 100 : displayPct
   );
 
   return (
     <section
       id="build-process"
       ref={sectionRef}
-      data-testid="ground-up-showcase"
-      aria-label="Ground-Up Build Process Scroll Showcase"
-      className={[
-        "relative border-t border-slateBorder/80 bg-obsidian",
-        reducedMotion ? "py-16" : "min-h-[280vh] sm:min-h-[340vh]",
-      ].join(" ")}
+      aria-label="Ground-Up Build Process"
+      className={
+        reducedMotion
+          ? "relative border-t border-white/[0.08] bg-obsidian"
+          : "relative h-[340vh] border-t border-white/[0.08] bg-obsidian"
+      }
     >
       <div
-        className={[
+        className={
           reducedMotion
-            ? "mx-auto max-w-7xl px-4 sm:px-6 lg:px-8"
-            : "sticky top-0 flex h-[100svh] w-full flex-col justify-between overflow-hidden bg-obsidian",
-        ].join(" ")}
+            ? "relative min-h-[82vh] w-full overflow-hidden"
+            : "sticky top-0 h-[100svh] w-full overflow-hidden"
+        }
       >
-        {/* Background Scrubbing Canvas (or static frame for reduced motion) */}
-        {!reducedMotion ? (
-          <>
-            <canvas
-              ref={canvasRef}
-              data-testid="ground-up-canvas"
-              className="absolute inset-0 h-full w-full"
-              aria-hidden="true"
-            />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-obsidian/85 via-obsidian/20 to-obsidian/92" />
-            <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-obsidian/70 via-transparent to-obsidian/35" />
-          </>
-        ) : (
-          <div className="relative mb-6 aspect-[16/9] w-full overflow-hidden rounded-2xl border border-slateBorder bg-slateCard">
-            <img
-              src={frameUrl(reducedMotionFrameIdx)}
-              alt={`${activeStage.title} — illustrative ground-up build stage`}
-              className="h-full w-full object-cover"
-            />
-          </div>
-        )}
+        {/* Full-bleed construction frame canvas */}
+        <canvas
+          ref={canvasRef}
+          aria-hidden="true"
+          className="absolute inset-0 h-full w-full bg-obsidian"
+        />
 
-        {/* Top Header Overlay */}
+        {/* Editorial architectural scrims: clear center for footage, deep legible bands top & bottom */}
         <div
-          className={[
-            "relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8",
-            reducedMotion ? "" : "pt-20 sm:pt-24",
-          ].join(" ")}
-        >
-          <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0"
+          style={{
+            background:
+              "linear-gradient(to bottom, rgba(11,15,20,0.86) 0%, rgba(11,15,20,0.34) 24%, rgba(11,15,20,0.08) 46%, rgba(11,15,20,0.58) 72%, rgba(11,15,20,0.96) 100%)",
+          }}
+        />
+
+        {/* Foreground layout */}
+        <div className="relative z-10 mx-auto flex h-full max-w-7xl flex-col justify-between px-4 pb-6 pt-20 sm:px-6 sm:pb-8 sm:pt-24 lg:px-8">
+          {/* Minimal editorial top header */}
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <div className="inline-flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.2em] text-amberGlow">
-                <Layers className="h-3.5 w-3.5" />
-                <span>Ground-Up Build Process · Scroll Scrubbing</span>
-              </div>
-              <h2 className="mt-1.5 font-display text-2xl font-bold tracking-tight text-white sm:text-4xl">
-                From Raw Site to Turnkey Commercial Campus
+              <p className="flex items-center gap-3 font-mono text-[11px] font-medium uppercase tracking-[0.22em] text-amberGlow">
+                <span className="inline-block h-px w-6 bg-amberForge" />
+                Ground-Up Build Process
+              </p>
+              <h2 className="mt-2 max-w-2xl font-display text-2xl font-bold leading-[1.08] tracking-tight text-white drop-shadow sm:text-4xl lg:text-[2.6rem]">
+                From Raw Site to Turnkey Campus
               </h2>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <span
-                data-testid="ground-up-illustrative-badge"
-                className="inline-flex items-center gap-1.5 rounded-full border border-amberForge/45 bg-obsidian/80 px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-amberGlow backdrop-blur-sm"
-              >
-                <Sparkles className="h-3 w-3" />
-                Illustrative Showcase · Example Sequence
+            <div className="flex items-center gap-4 text-right font-mono text-[11px] uppercase tracking-[0.16em] text-slate-300/90">
+              <span className="text-white/65">Illustrative Build Sequence</span>
+              <span className="h-3 w-px bg-white/20" />
+              <span className="font-semibold text-amberGlow">
+                {activeStage.num} / 04
               </span>
-              {!reducedMotion && (
-                <span
-                  data-testid="ground-up-progress-readout"
-                  className="rounded-full border border-slateBorder bg-obsidian/80 px-3 py-1 font-mono text-[10px] uppercase tracking-wider text-slate-200 backdrop-blur-sm"
-                >
-                  Stage {activeStage.num} / 04 · {displayPct}%
-                </span>
-              )}
             </div>
           </div>
-        </div>
 
-        {/* Bottom Stage Card + 4-Stage Interactive Scrubber Rail */}
-        <div
-          className={[
-            "relative z-10 mx-auto w-full max-w-7xl px-4 sm:px-6 lg:px-8",
-            reducedMotion ? "mt-6" : "pb-6 sm:pb-8",
-          ].join(" ")}
-        >
-          <div className="rounded-2xl border border-slateBorder/90 bg-obsidian/85 p-4 shadow-architectural backdrop-blur-md sm:p-6">
-            <div className="grid grid-cols-1 items-end gap-4 lg:grid-cols-12">
-              <div className="lg:col-span-8">
-                <div className="flex flex-wrap items-center gap-2.5">
-                  <span className="rounded-md bg-amberForge px-2 py-0.5 font-mono text-xs font-bold text-obsidian">
-                    {activeStage.num}
-                  </span>
-                  <span className="font-mono text-[11px] uppercase tracking-[0.18em] text-amberGlow">
-                    {activeStage.sheet}
-                  </span>
+          {/* Sleek low-profile bottom HUD so footage commands the viewport */}
+          <div className="mt-auto">
+            <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+              <div className="max-w-xl">
+                <div className="flex items-center gap-2.5 font-mono text-[11px] font-medium uppercase tracking-[0.2em] text-amberGlow">
+                  <span>Phase {activeStage.num}</span>
+                  <span className="text-white/35">·</span>
+                  <span className="text-slate-300">{activeStage.sheet}</span>
                 </div>
-                <h3
-                  data-testid="ground-up-stage-title"
-                  className="mt-2 font-display text-xl font-bold text-white sm:text-2xl"
-                >
+                <h3 className="mt-1.5 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
                   {activeStage.title}
                 </h3>
-                <p className="mt-1.5 max-w-2xl text-xs leading-relaxed text-slate-300 sm:text-sm">
+                <p className="mt-2 text-sm leading-relaxed text-slate-200/90 sm:text-[15px]">
                   {activeStage.summary}
                 </p>
-                <div className="mt-3 flex flex-wrap gap-2">
-                  {activeStage.highlights.map((item) => (
-                    <span
-                      key={item}
-                      className="rounded-full border border-slateBorder bg-slateDeep/90 px-2.5 py-1 font-mono text-[10px] uppercase tracking-wider text-slate-200"
-                    >
-                      {item}
-                    </span>
-                  ))}
-                </div>
               </div>
 
-              <div className="flex flex-col items-stretch justify-end gap-2 sm:flex-row lg:col-span-4 lg:flex-col">
+              <div className="flex shrink-0 items-center">
                 <button
                   type="button"
                   onClick={onRequestBid}
-                  className="inline-flex min-h-[42px] items-center justify-center gap-2 rounded-xl bg-amberForge px-4 py-2.5 text-xs font-semibold text-obsidian transition hover:bg-amberGlow sm:text-sm"
+                  className="inline-flex items-center justify-center gap-2 rounded-lg bg-amberForge px-5 py-3 text-xs font-semibold uppercase tracking-[0.14em] text-obsidian shadow-lg shadow-amberForge/15 transition hover:bg-amberGlow"
                 >
                   <span>Start a Ground-Up Bid</span>
                   <ArrowRight className="h-4 w-4" />
                 </button>
-                {!reducedMotion && (
-                  <div className="text-center font-mono text-[10px] uppercase tracking-wider text-steelText lg:text-right">
-                    {loadedFrames >= TOTAL_FRAMES
-                      ? `All ${TOTAL_FRAMES} cinema frames ready`
-                      : `Scroll to scrub · ${Math.min(TOTAL_FRAMES, loadedFrames)}/${TOTAL_FRAMES} frames cached`}
-                  </div>
-                )}
               </div>
             </div>
 
-            {/* 4-Stage Progress Bar & Jump Buttons */}
-            <div className="mt-4 border-t border-slateBorder/70 pt-3.5">
-              <div className="h-1 w-full overflow-hidden rounded-full bg-slateDeep">
+            {/* Clean architectural 4-stage timeline rail */}
+            <div className="mt-6">
+              <div className="h-[2px] w-full overflow-hidden bg-white/15">
                 <div
-                  className="h-full rounded-full bg-gradient-to-r from-amberForge to-amberGlow transition-[width] duration-75"
-                  style={{ width: `${Math.max(4, reducedMotion ? ((activeStageIdx + 1) / STAGES.length) * 100 : displayPct)}%` }}
+                  className="h-full bg-gradient-to-r from-amberForge to-amberGlow transition-[width] duration-75"
+                  style={{ width: `${progressWidth}%` }}
                 />
               </div>
 
-              <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4">
+              <div className="mt-3 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-4">
                 {STAGES.map((stage, idx) => {
                   const isActive = idx === activeStageIdx;
                   return (
@@ -496,21 +444,21 @@ export const GroundUpScrollShowcase: React.FC<GroundUpScrollShowcaseProps> = ({ 
                       onClick={() => jumpToStage(stage, idx)}
                       aria-current={isActive ? "step" : undefined}
                       className={[
-                        "flex items-center gap-2 rounded-lg border px-2.5 py-2 text-left transition",
+                        "group flex items-center gap-2.5 border-t pt-2.5 text-left transition",
                         isActive
-                          ? "border-amberForge bg-amberForge/15 text-white"
-                          : "border-slateBorder/80 bg-slateDeep/60 text-slate-300 hover:border-slate-500 hover:text-white",
+                          ? "border-amberGlow text-white"
+                          : "border-transparent text-slate-400 hover:border-white/25 hover:text-slate-200",
                       ].join(" ")}
                     >
                       <span
                         className={[
-                          "font-mono text-[11px] font-bold",
-                          isActive ? "text-amberGlow" : "text-steelText",
+                          "font-mono text-[11px] font-semibold",
+                          isActive ? "text-amberGlow" : "text-slate-500 group-hover:text-slate-300",
                         ].join(" ")}
                       >
                         {stage.num}
                       </span>
-                      <span className="truncate text-[11px] font-medium sm:text-xs">
+                      <span className="truncate text-xs font-medium sm:text-[13px]">
                         {stage.shortLabel}
                       </span>
                     </button>

@@ -559,91 +559,119 @@ export const MassingExplorer3D: React.FC<MassingExplorer3DProps> = ({
     { id: "plan", label: "Site Plan" },
     { id: "elevation", label: "Elevation" },
   ];
-
   return (
-    <section id="explorer" className="border-t border-slateBorder/70 bg-slateDeep/60 py-20">
+    <section id="explorer" className="border-t border-white/[0.08] bg-obsidian py-20 sm:py-24">
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {/* Clean editorial header */}
         <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
           <div>
-            <div className="inline-flex items-center gap-2 rounded-full border border-amberForge/40 bg-amberForge/10 px-3 py-1 font-mono text-[11px] font-medium uppercase tracking-wider text-amberGlow">
-              <Box className="h-3.5 w-3.5" />
-              <span>Interactive 3D Building &amp; Site Massing Explorer</span>
-            </div>
+            <p className="flex items-center gap-3 font-mono text-[11px] font-medium uppercase tracking-[0.22em] text-amberGlow">
+              <span className="inline-block h-px w-6 bg-amberForge" />
+              Interactive 3D Site &amp; Building Explorer
+            </p>
             <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
               Inspect Project Massing &amp; Trade Layers
             </h2>
-            <p className="mt-2 max-w-2xl text-sm text-steelText sm:text-base">
-              Drag to orbit, switch camera presets, and toggle individual construction trade layers
-              to inspect site, structure, exterior shell, and roof / MEP layers. Pick any of the
-              {" "}{EXPLORER_PROJECTS.length} published Gardner projects.
+            <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-steelText sm:text-base">
+              Orbit 360°, switch architectural views, and isolate site concrete, steel structure,
+              exterior shell, and roof/MEP layers across all {EXPLORER_PROJECTS.length} Gardner projects.
             </p>
           </div>
 
-          <div className="inline-flex items-center gap-2 self-start rounded-lg border border-amberForge/50 bg-obsidian px-3.5 py-2 font-mono text-xs text-amberGlow lg:self-end">
-            <ShieldAlert className="h-4 w-4 shrink-0" />
-            <span>Schematic Massing · Example Data</span>
+          <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-slate-400">
+            <Box className="h-3.5 w-3.5 text-amberGlow" />
+            <span>Illustrative Schematic Massing</span>
           </div>
         </div>
 
+        {/* Compact project selector: native select on mobile so canvas is immediately visible, sleek horizontal strip on desktop */}
+        <div className="mt-7">
+          <div className="sm:hidden">
+            <label htmlFor="explorer-project-select" className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400">
+              Select Project ({EXPLORER_PROJECTS.length})
+            </label>
+            <select
+              id="explorer-project-select"
+              value={project.id}
+              onChange={(e) => onSelectProject(e.target.value)}
+              className="w-full rounded-xl border border-white/15 bg-slateDeep px-3.5 py-3 text-sm font-medium text-white outline-none focus:border-amberGlow"
+            >
+              {EXPLORER_PROJECTS.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.name} — {item.locationLabel}
+                </option>
+              ))}
+            </select>
+          </div>
 
-        <div className="mt-8 flex flex-wrap gap-2.5">
-          {EXPLORER_PROJECTS.map((item) => {
-            const active = item.id === project.id;
-            const cls = [
-              "rounded-lg border px-4 py-2.5 text-left transition",
-              active
-                ? "border-amberForge bg-amberForge/15 text-white shadow-sm"
-                : "border-slateBorder bg-obsidian/80 text-slate-300 hover:border-slate-500 hover:text-white",
-            ].join(" ");
-            return (
-              <button
-                key={item.id}
-                type="button"
-                onClick={() => onSelectProject(item.id)}
-                data-explorer-project={item.id}
-                aria-pressed={active}
-                className={cls}
-              >
-                <div className="font-display text-sm font-semibold">{item.name}</div>
-                <div className="font-mono text-[11px] text-steelText">{item.locationLabel}</div>
-              </button>
-            );
-          })}
+          <div
+            role="tablist"
+            aria-label="Select project to inspect in 3D"
+            className="scrollbar-none hidden gap-2 overflow-x-auto pb-2 sm:flex"
+          >
+            {EXPLORER_PROJECTS.map((item) => {
+              const active = item.id === project.id;
+              return (
+                <button
+                  key={item.id}
+                  type="button"
+                  role="tab"
+                  aria-selected={active}
+                  onClick={() => onSelectProject(item.id)}
+                  data-explorer-project={item.id}
+                  className={[
+                    "shrink-0 rounded-lg border px-3.5 py-2 text-left transition",
+                    active
+                      ? "border-amberForge bg-amberForge/15 text-white"
+                      : "border-white/[0.08] bg-slateDeep/70 text-slate-300 hover:border-white/25 hover:text-white",
+                  ].join(" ")}
+                >
+                  <div className="whitespace-nowrap font-display text-xs font-semibold">
+                    {item.name}
+                  </div>
+                  <div className="mt-0.5 whitespace-nowrap font-mono text-[10px] text-slate-400">
+                    {item.locationLabel}
+                  </div>
+                </button>
+              );
+            })}
+          </div>
         </div>
 
-        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
-          <div className="relative overflow-hidden rounded-2xl border border-slateBorder bg-obsidian shadow-architectural lg:col-span-8">
-            <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slateBorder bg-slateCard/80 px-4 py-2.5">
-              <div className="flex items-center gap-2 font-mono text-xs text-slate-300">
+        {/* Explorer stage + sidebar */}
+        <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-12">
+          {/* 3D Canvas Stage */}
+          <div className="relative overflow-hidden rounded-2xl border border-white/[0.1] bg-[#090d12] shadow-architectural lg:col-span-8">
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] bg-slateDeep/80 px-4 py-3">
+              <div className="flex items-center gap-2.5 text-xs text-slate-200">
                 <Compass className="h-4 w-4 text-amberGlow" />
-                <span>{project.name}</span>
-                <span className="text-slate-600">|</span>
-                <span className="text-steelText">Drag canvas to orbit 360°</span>
+                <span className="font-display font-semibold text-white">{project.name}</span>
+                <span className="hidden text-slate-500 sm:inline">·</span>
+                <span className="hidden font-mono text-[11px] text-slate-400 sm:inline">
+                  Drag to orbit 360°
+                </span>
               </div>
 
-              <div className="flex items-center gap-1.5">
-                {presets.map((preset) => {
-                  const pCls = [
-                    "rounded-md px-2.5 py-1 font-mono text-[11px] font-medium transition",
-                    activePreset === preset.id
-                      ? "bg-amberForge text-obsidian"
-                      : "bg-obsidian text-slate-300 hover:bg-slateBorder",
-                  ].join(" ");
-                  return (
-                    <button
-                      key={preset.id}
-                      type="button"
-                      onClick={() => applyPreset(preset.id)}
-                      className={pCls}
-                    >
-                      {preset.label}
-                    </button>
-                  );
-                })}
+              <div className="flex items-center gap-1 rounded-lg border border-white/[0.08] bg-obsidian/90 p-1">
+                {presets.map((preset) => (
+                  <button
+                    key={preset.id}
+                    type="button"
+                    onClick={() => applyPreset(preset.id)}
+                    className={[
+                      "rounded-md px-2.5 py-1 font-mono text-[11px] font-medium transition",
+                      activePreset === preset.id
+                        ? "bg-amberForge text-obsidian font-semibold"
+                        : "text-slate-300 hover:bg-white/[0.06] hover:text-white",
+                    ].join(" ")}
+                  >
+                    {preset.label}
+                  </button>
+                ))}
               </div>
             </div>
 
-            <div className="relative h-[410px] w-full select-none sm:h-[460px]">
+            <div className="relative h-[380px] w-full select-none sm:h-[490px]">
               <canvas
                 ref={canvasRef}
                 onPointerDown={handlePointerDown}
@@ -653,12 +681,12 @@ export const MassingExplorer3D: React.FC<MassingExplorer3DProps> = ({
                 className="h-full w-full cursor-grab touch-none active:cursor-grabbing"
               />
 
-              <div className="absolute bottom-3 left-3 flex items-center gap-1.5 rounded-lg border border-slateBorder bg-obsidian/90 p-1.5 backdrop-blur">
+              <div className="absolute bottom-3.5 left-3.5 flex items-center gap-1 rounded-lg border border-white/10 bg-obsidian/90 p-1.5 backdrop-blur-md">
                 <button
                   type="button"
                   title="Zoom in"
                   onClick={() => setZoom((z) => Math.min(1.5, Number((z + 0.12).toFixed(2))))}
-                  className="rounded p-1.5 text-slate-300 hover:bg-slateCard hover:text-white"
+                  className="rounded p-1.5 text-slate-300 transition hover:bg-white/10 hover:text-white"
                 >
                   <Maximize2 className="h-3.5 w-3.5" />
                 </button>
@@ -666,7 +694,7 @@ export const MassingExplorer3D: React.FC<MassingExplorer3DProps> = ({
                   type="button"
                   title="Zoom out"
                   onClick={() => setZoom((z) => Math.max(0.7, Number((z - 0.12).toFixed(2))))}
-                  className="rounded p-1.5 text-slate-300 hover:bg-slateCard hover:text-white"
+                  className="rounded p-1.5 text-slate-300 transition hover:bg-white/10 hover:text-white"
                 >
                   <Minimize2 className="h-3.5 w-3.5" />
                 </button>
@@ -674,58 +702,58 @@ export const MassingExplorer3D: React.FC<MassingExplorer3DProps> = ({
                   type="button"
                   title="Reset view"
                   onClick={() => applyPreset("iso")}
-                  className="rounded p-1.5 text-slate-300 hover:bg-slateCard hover:text-white"
+                  className="rounded p-1.5 text-slate-300 transition hover:bg-white/10 hover:text-white"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                 </button>
-                <div className="h-4 w-px bg-slateBorder" />
+                <div className="mx-0.5 h-4 w-px bg-white/10" />
                 <button
                   type="button"
                   onClick={() => setAutoRotate((r) => !r)}
                   className={[
-                    "rounded px-2 py-1 font-mono text-[11px] font-medium transition",
+                    "rounded px-2.5 py-1 font-mono text-[11px] font-medium transition",
                     autoRotate
                       ? "bg-amberForge/20 text-amberGlow"
-                      : "text-slate-300 hover:bg-slateCard hover:text-white",
+                      : "text-slate-300 hover:bg-white/10 hover:text-white",
                   ].join(" ")}
                 >
                   {autoRotate ? "Orbiting" : "Auto-Orbit"}
                 </button>
               </div>
 
-              <div className="pointer-events-none absolute bottom-3 right-3 hidden rounded-md border border-slateBorder/80 bg-obsidian/85 px-2.5 py-1 font-mono text-[10px] text-steelText sm:block">
-                Illustrative Massing · Example Data · Not Engineering Drawings
+              <div className="pointer-events-none absolute bottom-3.5 right-3.5 hidden rounded-md border border-white/[0.08] bg-obsidian/80 px-2.5 py-1 font-mono text-[10px] text-slate-400 backdrop-blur sm:block">
+                Illustrative schematic · Not engineering drawings
               </div>
             </div>
           </div>
 
+          {/* Right Sidebar: Trade Layers + Published Project Facts */}
           <div className="flex flex-col gap-4 lg:col-span-4">
-            <div className="rounded-2xl border border-slateBorder bg-slateCard p-5">
+            <div className="rounded-2xl border border-white/[0.08] bg-slateDeep/70 p-5">
               <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 font-display text-base font-semibold text-white">
+                <div className="flex items-center gap-2 font-display text-sm font-semibold uppercase tracking-wider text-white">
                   <Layers className="h-4 w-4 text-amberGlow" />
-                  <span>Trade Layer Visibility</span>
+                  <span>Trade Layers</span>
                 </div>
-                <span className="font-mono text-[11px] text-steelText">
-                  {Object.values(layers).filter(Boolean).length}/4 active
+                <span className="font-mono text-[11px] text-slate-400">
+                  {Object.values(layers).filter(Boolean).length} / 4 active
                 </span>
               </div>
 
-              <div className="mt-4 space-y-2.5">
+              <div className="mt-3.5 space-y-2">
                 {TRADE_LAYERS.map((layer) => {
                   const enabled = layers[layer.id];
-                  const lCls = [
-                    "flex w-full items-start justify-between gap-3 rounded-xl border p-3 text-left transition",
-                    enabled
-                      ? "border-slateBorder bg-obsidian/90 text-white"
-                      : "border-slateBorder/50 bg-obsidian/40 text-slate-500 hover:border-slateBorder",
-                  ].join(" ");
                   return (
                     <button
                       key={layer.id}
                       type="button"
                       onClick={() => toggleLayer(layer.id)}
-                      className={lCls}
+                      className={[
+                        "flex w-full items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left transition",
+                        enabled
+                          ? "border-white/15 bg-obsidian/85 text-white"
+                          : "border-white/[0.05] bg-obsidian/35 text-slate-500 hover:border-white/10",
+                      ].join(" ")}
                     >
                       <div className="flex items-start gap-2.5">
                         <span
@@ -736,14 +764,14 @@ export const MassingExplorer3D: React.FC<MassingExplorer3DProps> = ({
                         />
                         <div>
                           <div className="text-xs font-semibold">{layer.label}</div>
-                          <div className="mt-0.5 text-[11px] leading-snug text-steelText">
+                          <div className="mt-0.5 text-[11px] leading-snug text-slate-400">
                             {layer.shortDesc}
                           </div>
                         </div>
                       </div>
                       <Eye
                         className={[
-                          "mt-0.5 h-4 w-4 shrink-0",
+                          "h-4 w-4 shrink-0",
                           enabled ? "text-amberGlow" : "text-slate-600",
                         ].join(" ")}
                       />
@@ -753,53 +781,42 @@ export const MassingExplorer3D: React.FC<MassingExplorer3DProps> = ({
               </div>
             </div>
 
-            <div className="rounded-2xl border border-slateBorder bg-slateCard p-5">
+            <div className="flex-1 rounded-2xl border border-white/[0.08] bg-slateDeep/70 p-5">
               <div className="flex items-center justify-between gap-2">
-                <span className="font-display text-sm font-semibold text-white">Published Project Facts</span>
-                <span className="rounded border border-emerald-500/40 bg-emerald-500/10 px-2 py-0.5 font-mono text-[10px] font-medium text-emerald-300">
-                  gardner-construction.com
+                <span className="font-display text-sm font-semibold text-white">
+                  {project.name}
+                </span>
+                <span className="font-mono text-[10px] uppercase tracking-wider text-amberGlow">
+                  {project.category}
                 </span>
               </div>
-              <div className="mt-2 font-display text-base font-semibold text-white">{project.name}</div>
-              <div className="font-mono text-[11px] text-steelText">{project.addressPublished ?? project.locationLabel}</div>
-              <dl className="mt-3 grid grid-cols-2 gap-2.5 text-xs">
-                {project.publishedFacts.map((f) => (
-                  <div key={f.label} className="rounded-lg border border-slateBorder/70 bg-obsidian/70 p-2.5">
-                    <dt className="font-mono text-[10px] uppercase text-steelText">{f.label}</dt>
-                    <dd className="mt-1 font-semibold text-white">{f.value}</dd>
+              <div className="mt-1 font-mono text-[11px] text-slate-400">
+                {project.addressPublished ?? project.locationLabel}
+              </div>
+
+              <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-white/[0.08] pt-4 text-xs">
+                {project.publishedFacts.slice(0, 4).map((f) => (
+                  <div key={f.label}>
+                    <dt className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
+                      {f.label}
+                    </dt>
+                    <dd className="mt-0.5 font-medium text-white">{f.value}</dd>
                   </div>
                 ))}
               </dl>
-            </div>
 
-            <div className="rounded-2xl border border-amberForge/30 bg-slateCard p-5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-display text-sm font-semibold text-white">3D Massing Model</span>
-                <span className="rounded border border-amberForge/40 bg-amberForge/10 px-2 py-0.5 font-mono text-[10px] font-medium text-amberGlow">
-                  Example Data
-                </span>
-              </div>
-              <p className="mt-2 text-[11px] leading-relaxed text-steelText">
-                Building shapes, placement, heights, clear heights and door counts in this 3D view are
-                illustrative placeholders, not CAD or as-built dimensions.
+              <p className="mt-4 border-t border-white/[0.06] pt-3 text-[11px] leading-relaxed text-slate-400">
+                3D massing shapes are illustrative placeholders (not CAD or as-built dimensions).
               </p>
-              <dl className="mt-3 grid grid-cols-2 gap-2.5 text-xs">
-                <div className="rounded-lg border border-slateBorder/70 bg-obsidian/70 p-2.5">
-                  <dt className="font-mono text-[10px] uppercase text-steelText">Clear Height</dt>
-                  <dd className="mt-1 font-semibold text-white">{project.exampleSpecs.clearHeight}</dd>
-                </div>
-                <div className="rounded-lg border border-slateBorder/70 bg-obsidian/70 p-2.5">
-                  <dt className="font-mono text-[10px] uppercase text-steelText">Loading</dt>
-                  <dd className="mt-1 font-semibold text-white">{project.exampleSpecs.loadingConfig}</dd>
-                </div>
-              </dl>
+
               <a
                 href={project.sourceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="mt-3 inline-flex text-[11px] font-semibold text-amberGlow underline underline-offset-4"
+                className="mt-3 inline-flex items-center gap-1.5 font-mono text-[11px] font-medium uppercase tracking-wider text-amberGlow transition hover:text-white"
               >
-                View published project page
+                <span>Published Project Sheet</span>
+                <span aria-hidden="true">↗</span>
               </a>
             </div>
           </div>

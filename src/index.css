@@ -4,22 +4,38 @@
 
 @layer base {
   html {
-    scroll-padding-top: 7.5rem;
+    scroll-padding-top: 5.5rem;
     background-color: #0b0f14;
     color: #f1f5f9;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
   }
+
+  ::selection {
+    background-color: rgba(217, 155, 38, 0.35);
+    color: #ffffff;
+  }
+}
+
+.scrollbar-none {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+}
+.scrollbar-none::-webkit-scrollbar {
+  display: none;
 }
 
 .bg-architectural-grid {
   background-image:
-    linear-gradient(to right, rgba(148, 163, 184, 0.06) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.06) 1px, transparent 1px);
-  background-size: 44px 44px;
+    linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
+  background-size: 48px 48px;
 }
 
 .bg-blueprint-radial {
-  background: radial-gradient(circle at 22% 18%, rgba(217, 155, 38, 0.14), transparent 46%),
-    radial-gradient(circle at 82% 24%, rgba(56, 189, 248, 0.08), transparent 42%);
+  background:
+    radial-gradient(circle at 20% 15%, rgba(217, 155, 38, 0.12), transparent 44%),
+    radial-gradient(circle at 82% 24%, rgba(56, 189, 248, 0.06), transparent 40%);
 }
 
 /* Scroll film hero (MAKE READY / ConTex engine) */
@@ -27,28 +43,29 @@
   height: 920svh;
 }
 .build-stage {
-  --head: 68px;
+  --head: 64px;
 }
 .build-picture {
   background: #0b0f14;
 }
+/* Stronger, richer architectural scrim so headlines and side copy stay razor-sharp over bright concrete */
 .build-shade {
   background:
     linear-gradient(
       to top,
-      rgba(11, 15, 20, 0.94) 0%,
-      rgba(11, 15, 20, 0.76) 14%,
-      rgba(11, 15, 20, 0.46) 28%,
-      rgba(11, 15, 20, 0.14) 42%,
-      rgba(11, 15, 20, 0) 52%
+      rgba(11, 15, 20, 0.96) 0%,
+      rgba(11, 15, 20, 0.88) 18%,
+      rgba(11, 15, 20, 0.62) 34%,
+      rgba(11, 15, 20, 0.22) 50%,
+      rgba(11, 15, 20, 0) 62%
     ),
     linear-gradient(
       to right,
-      rgba(11, 15, 20, 0.38) 0%,
-      rgba(11, 15, 20, 0.12) 28%,
-      rgba(11, 15, 20, 0) 48%
+      rgba(11, 15, 20, 0.45) 0%,
+      rgba(11, 15, 20, 0.15) 30%,
+      rgba(11, 15, 20, 0) 52%
     ),
-    linear-gradient(to bottom, rgba(11, 15, 20, 0.48) 0%, rgba(11, 15, 20, 0) 16%);
+    linear-gradient(to bottom, rgba(11, 15, 20, 0.62) 0%, rgba(11, 15, 20, 0) 18%);
 }
 .build-copy {
   position: absolute;
@@ -70,7 +87,7 @@
 .build-copy h1,
 .build-copy h2,
 .build-copy p {
-  text-shadow: 0 2px 18px rgba(0, 0, 0, 0.65);
+  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.72);
 }
 .build-open {
   display: flex;
@@ -78,9 +95,10 @@
   gap: 18px;
 }
 .build-h1 {
-  max-width: 24ch;
-  font-size: clamp(2rem, 3.6vw, 3.5rem);
-  line-height: 1.06;
+  max-width: 22ch;
+  font-size: clamp(2.15rem, 3.9vw, 3.75rem);
+  line-height: 1.03;
+  letter-spacing: -0.025em;
 }
 .build-h1 span {
   display: block;
@@ -89,13 +107,13 @@
   max-width: 34rem;
 }
 .build-open-side .build-ctas {
-  margin-top: 16px;
+  margin-top: 18px;
 }
 @media (min-width: 768px) {
   .build-copy {
     left: 40px;
     right: 40px;
-    bottom: 128px;
+    bottom: 126px;
   }
 }
 @media (min-width: 1180px) and (orientation: landscape) {
@@ -103,11 +121,11 @@
     flex-direction: row;
     align-items: flex-end;
     justify-content: space-between;
-    gap: 48px;
+    gap: 56px;
   }
   .build-open-side {
     flex: 0 0 auto;
-    width: 26rem;
+    width: 27rem;
     padding-bottom: 4px;
   }
 }
@@ -116,8 +134,8 @@
     height: 820svh;
   }
   .build-stage {
-    --head: 102px;
-    --band: clamp(52vw, calc(100svh - var(--head) - 430px), 62vw);
+    --head: 64px;
+    --band: clamp(54vw, calc(100svh - var(--head) - 420px), 60vw);
   }
   .build-picture {
     top: var(--head);
@@ -128,13 +146,13 @@
     background: linear-gradient(
       to bottom,
       #0b0f14 var(--head),
-      rgba(11, 15, 20, 0) calc(var(--head) + 22px),
-      rgba(11, 15, 20, 0) calc(var(--head) + var(--band) - 48px),
+      rgba(11, 15, 20, 0.15) calc(var(--head) + 20px),
+      rgba(11, 15, 20, 0) calc(var(--head) + var(--band) - 56px),
       #0b0f14 calc(var(--head) + var(--band))
     );
   }
   .build-copy {
-    top: calc(var(--head) + var(--band) + 12px);
+    top: calc(var(--head) + var(--band) + 14px);
     bottom: auto;
   }
   .build-block {
@@ -142,13 +160,14 @@
     bottom: auto;
   }
   .build-h1 {
-    font-size: clamp(1.65rem, 6.8vw, 2.25rem);
+    font-size: clamp(1.75rem, 7.2vw, 2.3rem);
+    line-height: 1.06;
   }
   .build-open {
-    gap: 10px;
+    gap: 12px;
   }
   .build-open-side .build-ctas {
-    margin-top: 10px;
+    margin-top: 14px;
   }
 }
 
