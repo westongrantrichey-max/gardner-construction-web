@@ -18,7 +18,6 @@ import {
   type MassingLayout,
   type TradeLayerId,
 } from "../data/projects";
-import { ConTexPipelinePanel } from "./ConTexPipelinePanel";
 
 interface ExplorerProject extends GardnerProject {
   massing: MassingLayout;
@@ -586,8 +585,6 @@ export const MassingExplorer3D: React.FC<MassingExplorer3DProps> = ({
           </div>
         </div>
 
-        {/* LIVE CONTEX PIPELINE (shared bus) */}
-        <ConTexPipelinePanel />
 
         <div className="mt-8 flex flex-wrap gap-2.5">
           {EXPLORER_PROJECTS.map((item) => {

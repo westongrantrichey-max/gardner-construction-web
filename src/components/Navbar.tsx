@@ -1,6 +1,5 @@
 import React, { useState } from "react";
-import { ArrowUpRight, Menu, Plug, X } from "lucide-react";
-import { XvosMark } from "./BrandIcons";
+import { ArrowUpRight, Menu, X } from "lucide-react";
 import type { IntakeTrackId } from "../data/projects";
 import { assetUrl } from "../lib/assetUrl";
 
@@ -20,25 +19,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onSelectTrack }) => {
 
   return (
     <header className="sticky top-0 z-50 border-b border-slateBorder/80 bg-obsidian/90 backdrop-blur-md">
-      {/* XCLUSIV Construction XVOS universal system strip */}
-      <div className="border-b border-slateBorder/60 bg-[#07090c]" data-testid="xvos-system-strip">
-        <div className="mx-auto flex max-w-7xl items-center justify-between gap-3 px-4 py-1.5 sm:px-6 lg:px-8">
-          <div className="flex min-w-0 items-center gap-2">
-            <XvosMark className="h-4 w-4 shrink-0" />
-            <span className="truncate font-mono text-[10px] uppercase tracking-[0.18em] text-slate-200">
-              XCLUSIV Construction XVOS
-            </span>
-            <span className="hidden text-slate-600 sm:inline">·</span>
-            <span className="hidden truncate text-[11px] text-steelText sm:inline">Gardner Construction client workspace</span>
-          </div>
-          <a
-            href="#xvos-connect"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-md border border-amberForge/40 px-2 py-0.5 font-mono text-[10px] uppercase tracking-wider text-amberGlow hover:text-white"
-          >
-            <Plug className="h-3 w-3" /> System Setup
-          </a>
-        </div>
-      </div>
       <div className="mx-auto flex max-w-7xl items-center justify-between px-4 py-3.5 sm:px-6 lg:px-8">
         <a href="#top" className="group flex items-center gap-3">
           <img
@@ -54,6 +34,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onSelectTrack }) => {
           <a href="#projects" className="transition hover:text-white">
             Projects
           </a>
+          <a href="#build-process" className="transition hover:text-white">
+            Build Process
+          </a>
           <a href="#explorer" className="transition hover:text-white">
             3D Explorer
           </a>
@@ -63,17 +46,11 @@ export const Navbar: React.FC<NavbarProps> = ({ onSelectTrack }) => {
           <a href="#team" className="transition hover:text-white">
             Team
           </a>
-          <a href="#contact" className="transition hover:text-white">
-            Contact
-          </a>
           <a href="#contex-bridge" className="transition hover:text-white">
             ConTex Partnership
           </a>
-          <a
-            href="#xvos-connect"
-            className="inline-flex items-center gap-1.5 rounded-lg border border-amberForge/40 bg-slateDeep px-2.5 py-1.5 text-amberGlow transition hover:text-white"
-          >
-            <Plug className="h-3.5 w-3.5" /> XVOS Connect
+          <a href="#contact" className="transition hover:text-white">
+            Contact
           </a>
         </nav>
 
@@ -97,9 +74,10 @@ export const Navbar: React.FC<NavbarProps> = ({ onSelectTrack }) => {
 
         <button
           type="button"
+          className="inline-flex items-center justify-center rounded-lg border border-slateBorder p-2 text-slate-200 lg:hidden"
+          onClick={() => setMobileOpen((v) => !v)}
           aria-label="Toggle navigation menu"
-          onClick={() => setMobileOpen((prev) => !prev)}
-          className="rounded-lg border border-slateBorder p-2 text-slate-300 lg:hidden"
+          aria-expanded={mobileOpen}
         >
           {mobileOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
         </button>
@@ -110,6 +88,9 @@ export const Navbar: React.FC<NavbarProps> = ({ onSelectTrack }) => {
           <div className="flex flex-col gap-3 text-sm font-medium text-slate-200">
             <a href="#projects" onClick={() => setMobileOpen(false)} className="py-1">
               Projects
+            </a>
+            <a href="#build-process" onClick={() => setMobileOpen(false)} className="py-1">
+              Build Process
             </a>
             <a href="#explorer" onClick={() => setMobileOpen(false)} className="py-1">
               3D Explorer
@@ -125,13 +106,6 @@ export const Navbar: React.FC<NavbarProps> = ({ onSelectTrack }) => {
             </a>
             <a href="#contact" onClick={() => setMobileOpen(false)} className="py-1">
               Contact
-            </a>
-            <a
-              href="#xvos-connect"
-              onClick={() => setMobileOpen(false)}
-              className="inline-flex items-center gap-2 py-1 text-amberGlow"
-            >
-              <Plug className="h-4 w-4" /> XVOS Connect · System Setup
             </a>
             <div className="mt-2 flex flex-col gap-2 border-t border-slateBorder pt-3">
               <button

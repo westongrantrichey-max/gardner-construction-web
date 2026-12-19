@@ -16,7 +16,7 @@ import { Navbar } from "./components/Navbar";
 import { ScrollFilm } from "./components/ScrollFilm";
 import { MassingExplorer3D } from "./components/MassingExplorer3D";
 import { CrossBrandIntake } from "./components/CrossBrandIntake";
-import { XvosConnectionsHub } from "./components/XvosConnectionsHub";
+import { GroundUpScrollShowcase } from "./components/GroundUpScrollShowcase";
 import {
   CAPABILITIES,
   COMPANY,
@@ -35,7 +35,7 @@ const scrollToId = (id: string) => {
 const StaticHero: React.FC<{ onBid: () => void }> = ({ onBid }) => (
   <section id="top" className="relative overflow-hidden border-b border-slateBorder/80 bg-architectural-grid">
     <img
-      src={assetUrl("/film/gardner-scroll-poster.webp")}
+      src={assetUrl("/film/gardner-open.webp")}
       alt="ScaleUp Business Park in Rockwall under construction"
       className="absolute inset-0 h-full w-full object-cover opacity-35"
     />
@@ -243,6 +243,9 @@ export const App: React.FC = () => {
         </div>
       </section>
 
+      {/* MID-PAGE GROUND-UP BUILD PROCESS SCROLL SHOWCASE */}
+      <GroundUpScrollShowcase onRequestBid={() => jumpToIntake("gc-bid")} />
+
       {/* INTERACTIVE 3D MASSING EXPLORER */}
       <MassingExplorer3D selectedProjectId={selectedProjectId} onSelectProject={setSelectedProjectId} />
 
@@ -356,6 +359,16 @@ export const App: React.FC = () => {
                   <span>Investor / Development Desk</span>
                   <ArrowRight className="h-4 w-4 text-amberGlow" />
                 </button>
+                <a
+                  href="https://captured-contexdevelopmentcom-3e3c58c6.base44.app"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  data-testid="contex-partner-link"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl border border-amberForge/45 bg-amberForge/10 px-5 py-3 text-sm font-semibold text-amberGlow transition hover:bg-amberForge/20 hover:text-white"
+                >
+                  <span>Visit ConTex Development Partners</span>
+                  <ExternalLink className="h-4 w-4" />
+                </a>
               </div>
             </div>
           </div>
@@ -364,9 +377,6 @@ export const App: React.FC = () => {
 
       {/* BIDIRECTIONAL INTAKE */}
       <CrossBrandIntake selectedTrack={selectedTrack} onSelectTrack={setSelectedTrack} presetProjectId={intakeProjectId} presetNonce={intakePresetNonce} />
-
-      {/* XCLUSIV CONSTRUCTION XVOS — SYSTEM CONNECTIONS */}
-      <XvosConnectionsHub />
 
       {/* CONTACT */}
       <section id="contact" className="border-t border-slateBorder/70 bg-obsidian py-16">
@@ -411,8 +421,15 @@ export const App: React.FC = () => {
             </p>
           </div>
           <div className="flex flex-col items-start gap-1 text-xs text-steelText sm:items-end">
-            <a href="#contex-bridge" className="inline-flex items-center gap-1 hover:text-white">
-              <CheckCircle2 className="h-3.5 w-3.5 text-amberGlow" /> Leasing &amp; development partner: ConTex Development Partners
+            <a
+              href="https://captured-contexdevelopmentcom-3e3c58c6.base44.app"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 hover:text-white"
+            >
+              <CheckCircle2 className="h-3.5 w-3.5 text-amberGlow" />
+              <span>Leasing &amp; development partner: ConTex Development Partners</span>
+              <ExternalLink className="h-3 w-3 text-steelText" />
             </a>
             <span className="font-mono text-[11px] text-steelText">© 2026 Gardner Construction, LLC. All rights reserved.</span>
           </div>
