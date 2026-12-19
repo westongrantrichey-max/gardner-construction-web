@@ -659,7 +659,7 @@ export const MassingExplorer3D: React.FC<MassingExplorer3DProps> = ({
                     type="button"
                     onClick={() => applyPreset(preset.id)}
                     className={[
-                      "rounded-md px-2.5 py-1 font-mono text-[11px] font-medium transition",
+                      "whitespace-nowrap rounded-md px-2.5 py-1 font-mono text-[11px] font-medium transition",
                       activePreset === preset.id
                         ? "bg-amberForge text-obsidian font-semibold"
                         : "text-slate-300 hover:bg-white/[0.06] hover:text-white",

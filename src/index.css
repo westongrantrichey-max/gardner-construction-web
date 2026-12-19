@@ -134,8 +134,8 @@
     height: 820svh;
   }
   .build-stage {
-    --head: 64px;
-    --band: clamp(54vw, calc(100svh - var(--head) - 420px), 60vw);
+    --head: 0px;
+    --band: clamp(52vw, calc(100svh - 4rem - 415px), 58vw);
   }
   .build-picture {
     top: var(--head);
