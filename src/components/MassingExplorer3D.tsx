@@ -7,7 +7,6 @@ import {
   Maximize2,
   Minimize2,
   RotateCcw,
-  ShieldAlert,
 } from "lucide-react";
 import {
   GARDNER_PROJECTS,
@@ -56,6 +55,14 @@ interface FacePoly {
 
 type CameraPreset = "iso" | "plan" | "elevation" | "cutaway";
 
+const ALL_LAYERS_ON: Record<TradeLayerId, boolean> = {
+  site: true,
+  concrete: true,
+  steel: true,
+  shell: true,
+  roofMep: true,
+};
+
 export const MassingExplorer3D: React.FC<MassingExplorer3DProps> = ({
   selectedProjectId,
   onSelectProject,
@@ -63,16 +70,10 @@ export const MassingExplorer3D: React.FC<MassingExplorer3DProps> = ({
   const project: ExplorerProject =
     EXPLORER_PROJECTS.find((p) => p.id === selectedProjectId) ?? EXPLORER_PROJECTS[0];
 
-  const [layers, setLayers] = useState<Record<TradeLayerId, boolean>>({
-    site: true,
-    structure: true,
-    shell: true,
-    roofMep: true,
-  });
-
+  const [layers, setLayers] = useState<Record<TradeLayerId, boolean>>({ ...ALL_LAYERS_ON });
   const [yaw, setYaw] = useState<number>(0.68);
-  const [pitch, setPitch] = useState<number>(0.54);
-  const [zoom, setZoom] = useState<number>(1.0);
+  const [pitch, setPitch] = useState<number>(0.52);
+  const [zoom, setZoom] = useState<number>(1.02);
   const [autoRotate, setAutoRotate] = useState<boolean>(false);
   const [activePreset, setActivePreset] = useState<CameraPreset>("iso");
 
@@ -92,24 +93,30 @@ export const MassingExplorer3D: React.FC<MassingExplorer3DProps> = ({
     setAutoRotate(false);
     if (preset === "iso") {
       setYaw(0.68);
-      setPitch(0.54);
-      setZoom(1.0);
-      setLayers({ site: true, structure: true, shell: true, roofMep: true });
+      setPitch(0.52);
+      setZoom(1.02);
+      setLayers({ ...ALL_LAYERS_ON });
     } else if (preset === "plan") {
       setYaw(0.0);
       setPitch(1.38);
       setZoom(1.05);
-      setLayers({ site: true, structure: true, shell: true, roofMep: true });
+      setLayers({ ...ALL_LAYERS_ON });
     } else if (preset === "elevation") {
-      setYaw(0.18);
+      setYaw(0.16);
       setPitch(0.16);
       setZoom(1.1);
-      setLayers({ site: true, structure: true, shell: true, roofMep: true });
+      setLayers({ ...ALL_LAYERS_ON });
     } else if (preset === "cutaway") {
       setYaw(0.76);
-      setPitch(0.52);
+      setPitch(0.5);
       setZoom(1.08);
-      setLayers({ site: true, structure: true, shell: false, roofMep: true });
+      setLayers({
+        site: true,
+        concrete: true,
+        steel: true,
+        shell: false,
+        roofMep: true,
+      });
     }
   };
 
@@ -120,7 +127,7 @@ export const MassingExplorer3D: React.FC<MassingExplorer3DProps> = ({
     const tick = (now: number) => {
       const dt = (now - last) / 1000;
       last = now;
-      setYaw((y) => y + dt * 0.28);
+      setYaw((prev) => prev + dt * 0.24);
       frameId = requestAnimationFrame(tick);
     };
     frameId = requestAnimationFrame(tick);
@@ -134,690 +141,727 @@ export const MassingExplorer3D: React.FC<MassingExplorer3DProps> = ({
     if (!ctx) return;
 
     const dpr = Math.min(window.devicePixelRatio || 1, 2);
-    const rect = canvas.getBoundingClientRect();
-    const w = Math.max(320, Math.floor(rect.width));
-    const h = Math.max(320, Math.floor(rect.height));
+    const width = canvas.clientWidth;
+    const height = canvas.clientHeight;
+    if (width === 0 || height === 0) return;
 
-    if (canvas.width !== w * dpr || canvas.height !== h * dpr) {
-      canvas.width = w * dpr;
-      canvas.height = h * dpr;
-    }
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
 
-    ctx.save();
-    ctx.scale(dpr, dpr);
+    // Luxury dark architectural drafting-studio backdrop
+    const bgGrad = ctx.createRadialGradient(
+      width * 0.5,
+      height * 0.42,
+      20,
+      width * 0.5,
+      height * 0.5,
+      Math.max(width, height) * 0.78
+    );
+    bgGrad.addColorStop(0, "#151D2B");
+    bgGrad.addColorStop(0.52, "#0C111A");
+    bgGrad.addColorStop(1, "#06080C");
+    ctx.fillStyle = bgGrad;
+    ctx.fillRect(0, 0, width, height);
 
-    const bg = ctx.createLinearGradient(0, 0, 0, h);
-    bg.addColorStop(0, "#0D131D");
-    bg.addColorStop(1, "#080C12");
-    ctx.fillStyle = bg;
-    ctx.fillRect(0, 0, w, h);
-
-    ctx.strokeStyle = "rgba(148, 163, 184, 0.05)";
-    ctx.lineWidth = 1;
-    for (let gx = 0; gx < w; gx += 36) {
-      ctx.beginPath();
-      ctx.moveTo(gx, 0);
-      ctx.lineTo(gx, h);
-      ctx.stroke();
-    }
-    for (let gy = 0; gy < h; gy += 36) {
-      ctx.beginPath();
-      ctx.moveTo(0, gy);
-      ctx.lineTo(w, gy);
-      ctx.stroke();
-    }
-
-    const scale = Math.min(w, h) * 0.031 * zoom;
-    const cx = w * 0.5;
-    const cy = h * 0.56;
+    // Subtle champagne architectural studio glow
+    const spotGrad = ctx.createRadialGradient(
+      width * 0.28,
+      height * 0.2,
+      10,
+      width * 0.28,
+      height * 0.2,
+      width * 0.52
+    );
+    spotGrad.addColorStop(0, "rgba(229, 196, 141, 0.08)");
+    spotGrad.addColorStop(1, "rgba(229, 196, 141, 0)");
+    ctx.fillStyle = spotGrad;
+    ctx.fillRect(0, 0, width, height);
 
     const cosY = Math.cos(yaw);
     const sinY = Math.sin(yaw);
     const cosP = Math.cos(pitch);
     const sinP = Math.sin(pitch);
 
-    const project3D = (v: Vec3): Vec2 => {
-      const rx = v.x * cosY - v.z * sinY;
-      const rz = v.x * sinY + v.z * cosY;
-      const ry = v.y * cosP - rz * sinP;
-      const depth = v.y * sinP + rz * cosP;
+    const baseScale = Math.min(width, height) * 0.0255 * zoom;
+    const centerX = width * 0.5;
+    const centerY = height * 0.57;
+
+    const projectPt = (p: Vec3): Vec2 => {
+      const rx = p.x * cosY - p.z * sinY;
+      const rz = p.x * sinY + p.z * cosY;
+      const ry = p.y * cosP - rz * sinP;
+      const rz2 = p.y * sinP + rz * cosP;
+      const persp = 1 / (1 + rz2 * 0.0085);
       return {
-        x: cx + rx * scale,
-        y: cy - ry * scale,
-        depth,
+        x: centerX + rx * baseScale * persp,
+        y: centerY - ry * baseScale * persp,
+        depth: rz2,
       };
     };
 
-    const drawPoly = (face: FacePoly) => {
-      ctx.beginPath();
-      face.points.forEach((pt, idx) => {
-        if (idx === 0) ctx.moveTo(pt.x, pt.y);
-        else ctx.lineTo(pt.x, pt.y);
-      });
-      ctx.closePath();
-      if (face.fill) {
-        ctx.fillStyle = face.fill;
-        ctx.fill();
-      }
-      if (face.stroke) {
-        ctx.strokeStyle = face.stroke;
-        ctx.lineWidth = face.lineWidth ?? 1;
-        ctx.stroke();
-      }
-    };
-
-    const drawLine3D = (a: Vec3, b: Vec3, color: string, width = 1) => {
-      const pa = project3D(a);
-      const pb = project3D(b);
+    const drawLine3D = (a: Vec3, b: Vec3, stroke: string, lineWidth = 1) => {
+      const pa = projectPt(a);
+      const pb = projectPt(b);
       ctx.beginPath();
       ctx.moveTo(pa.x, pa.y);
       ctx.lineTo(pb.x, pb.y);
-      ctx.strokeStyle = color;
-      ctx.lineWidth = width;
+      ctx.strokeStyle = stroke;
+      ctx.lineWidth = lineWidth;
       ctx.stroke();
     };
 
-    const sw = project.massing.siteWidth / 2;
-    const sd = project.massing.siteDepth / 2;
+    const drawPoly = (poly: FacePoly) => {
+      if (poly.points.length < 3) return;
+      ctx.beginPath();
+      ctx.moveTo(poly.points[0].x, poly.points[0].y);
+      for (let i = 1; i < poly.points.length; i++) {
+        ctx.lineTo(poly.points[i].x, poly.points[i].y);
+      }
+      ctx.closePath();
+      ctx.fillStyle = poly.fill;
+      ctx.fill();
+      ctx.strokeStyle = poly.stroke;
+      ctx.lineWidth = poly.lineWidth ?? 1;
+      ctx.stroke();
+    };
 
+    // Architectural blueprint horizon grid
+    const gridExtent = 26;
+    const gridStep = 2.6;
+    for (let g = -gridExtent; g <= gridExtent; g += gridStep) {
+      const major = Math.abs(Math.round(g / gridStep)) % 2 === 0;
+      const stroke = major
+        ? "rgba(229, 196, 141, 0.085)"
+        : "rgba(148, 163, 184, 0.045)";
+      drawLine3D({ x: g, y: -0.08, z: -gridExtent }, { x: g, y: -0.08, z: gridExtent }, stroke, major ? 1 : 0.7);
+      drawLine3D({ x: -gridExtent, y: -0.08, z: g }, { x: gridExtent, y: -0.08, z: g }, stroke, major ? 1 : 0.7);
+    }
+
+    const { siteWidth, siteDepth, buildings } = project.massing;
+    const hw = siteWidth / 2;
+    const hd = siteDepth / 2;
+
+    // LAYER 1: SITE PAD (grading, asphalt drive aisles, curb & parking layout)
     if (layers.site) {
-      const siteCorners: Vec3[] = [
-        { x: -sw, y: 0, z: -sd },
-        { x: sw, y: 0, z: -sd },
-        { x: sw, y: 0, z: sd },
-        { x: -sw, y: 0, z: sd },
+      const padCorners: Vec3[] = [
+        { x: -hw, y: 0, z: -hd },
+        { x: hw, y: 0, z: -hd },
+        { x: hw, y: 0, z: hd },
+        { x: -hw, y: 0, z: hd },
       ];
       drawPoly({
-        points: siteCorners.map(project3D),
-        depth: -100,
-        fill: "rgba(30, 41, 59, 0.72)",
-        stroke: "rgba(148, 163, 184, 0.45)",
+        points: padCorners.map(projectPt),
+        depth: 0,
+        fill: "rgba(24, 33, 48, 0.92)",
+        stroke: "rgba(229, 196, 141, 0.42)",
         lineWidth: 1.4,
       });
 
-      const padInset = 1.2;
-      const fireLane: Vec3[] = [
-        { x: -sw + padInset, y: 0.02, z: -sd + padInset },
-        { x: sw - padInset, y: 0.02, z: -sd + padInset },
-        { x: sw - padInset, y: 0.02, z: sd - padInset },
-        { x: -sw + padInset, y: 0.02, z: sd - padInset },
+      // Perimeter curb inset & asphalt drive lane
+      const inset = 1.05;
+      const driveCorners: Vec3[] = [
+        { x: -hw + inset, y: 0.03, z: -hd + inset },
+        { x: hw - inset, y: 0.03, z: -hd + inset },
+        { x: hw - inset, y: 0.03, z: hd - inset },
+        { x: -hw + inset, y: 0.03, z: hd - inset },
       ];
       drawPoly({
-        points: fireLane.map(project3D),
-        depth: -95,
-        fill: "rgba(51, 65, 85, 0.35)",
-        stroke: "rgba(217, 155, 38, 0.32)",
-        lineWidth: 1,
+        points: driveCorners.map(projectPt),
+        depth: 0,
+        fill: "rgba(15, 21, 31, 0.85)",
+        stroke: "rgba(148, 163, 184, 0.2)",
+        lineWidth: 0.9,
       });
 
-      for (let gx = -Math.floor(sw) + 2; gx < sw; gx += 3) {
+      // Parking striping along front apron
+      for (let px = -hw + 2.2; px <= hw - 2.2; px += 1.55) {
         drawLine3D(
-          { x: gx, y: 0.01, z: -sd + 0.4 },
-          { x: gx, y: 0.01, z: sd - 0.4 },
-          "rgba(148, 163, 184, 0.12)",
-          0.8
-        );
-      }
-      for (let gz = -Math.floor(sd) + 2; gz < sd; gz += 3) {
-        drawLine3D(
-          { x: -sw + 0.4, y: 0.01, z: gz },
-          { x: sw - 0.4, y: 0.01, z: gz },
-          "rgba(148, 163, 184, 0.12)",
-          0.8
-        );
-      }
-
-      for (let sx = -sw + 3; sx <= sw - 3; sx += 2.2) {
-        drawLine3D(
-          { x: sx, y: 0.03, z: sd - 2.3 },
-          { x: sx, y: 0.03, z: sd - 1.3 },
-          "rgba(242, 184, 75, 0.42)",
-          1.1
+          { x: px, y: 0.05, z: hd - 2.0 },
+          { x: px, y: 0.05, z: hd - 0.95 },
+          "rgba(229, 196, 141, 0.38)",
+          1
         );
       }
     }
 
-    const sortedBuildings = [...project.massing.buildings].sort((a, b) => {
-      const da = project3D({ x: a.x, y: a.height * 0.5, z: a.z }).depth;
-      const db = project3D({ x: b.x, y: b.height * 0.5, z: b.z }).depth;
-      return da - db;
-    });
+    const faces: FacePoly[] = [];
 
-    const renderBuilding = (b: BuildingMass) => {
-      const x0 = b.x - b.width / 2;
-      const x1 = b.x + b.width / 2;
-      const z0 = b.z - b.depth / 2;
-      const z1 = b.z + b.depth / 2;
-      const y0 = 0.05;
-      const y1 = b.height;
+    const pushBox = (
+      cx: number,
+      cy: number,
+      cz: number,
+      w: number,
+      h: number,
+      d: number,
+      colors: { top: string; left: string; right: string; front: string; back: string; stroke: string },
+      lineWidth = 1
+    ) => {
+      const x0 = cx - w / 2;
+      const x1 = cx + w / 2;
+      const y0 = cy;
+      const y1 = cy + h;
+      const z0 = cz - d / 2;
+      const z1 = cz + d / 2;
 
-      if (layers.site) {
-        const slab = [
-          { x: x0 - 0.25, y: 0.04, z: z0 - 0.25 },
-          { x: x1 + 0.25, y: 0.04, z: z0 - 0.25 },
-          { x: x1 + 0.25, y: 0.04, z: z1 + 0.25 },
-          { x: x0 - 0.25, y: 0.04, z: z1 + 0.25 },
-        ].map(project3D);
-        drawPoly({
-          points: slab,
-          depth: 0,
-          fill: "rgba(100, 116, 139, 0.38)",
-          stroke: "rgba(203, 213, 225, 0.45)",
+      const v: Vec3[] = [
+        { x: x0, y: y0, z: z0 },
+        { x: x1, y: y0, z: z0 },
+        { x: x1, y: y0, z: z1 },
+        { x: x0, y: y0, z: z1 },
+        { x: x0, y: y1, z: z0 },
+        { x: x1, y: y1, z: z0 },
+        { x: x1, y: y1, z: z1 },
+        { x: x0, y: y1, z: z1 },
+      ];
+      const p = v.map(projectPt);
+
+      const defs: { idx: number[]; fill: string }[] = [
+        { idx: [4, 5, 6, 7], fill: colors.top },
+        { idx: [3, 2, 6, 7], fill: colors.front },
+        { idx: [0, 1, 5, 4], fill: colors.back },
+        { idx: [1, 2, 6, 5], fill: colors.right },
+        { idx: [0, 3, 7, 4], fill: colors.left },
+      ];
+
+      for (const def of defs) {
+        const pts = def.idx.map((i) => p[i]);
+        const avgDepth = pts.reduce((acc, q) => acc + q.depth, 0) / pts.length;
+        faces.push({
+          points: pts,
+          depth: avgDepth,
+          fill: def.fill,
+          stroke: colors.stroke,
+          lineWidth,
+        });
+      }
+    };
+
+    const drawBuildingConcrete = (b: BuildingMass) => {
+      // Raised reinforced concrete slab plinth + loading apron
+      pushBox(
+        b.x,
+        0.04,
+        b.z,
+        b.width + 0.55,
+        0.28,
+        b.depth + 0.55,
+        {
+          top: "rgba(182, 168, 149, 0.32)",
+          front: "rgba(164, 150, 132, 0.42)",
+          back: "rgba(130, 118, 102, 0.36)",
+          right: "rgba(148, 134, 116, 0.38)",
+          left: "rgba(176, 162, 142, 0.44)",
+          stroke: "rgba(218, 205, 186, 0.58)",
+        },
+        1.0
+      );
+
+      // Concrete tilt-wall corner & bay piers
+      const bx0 = b.x - b.width / 2;
+      const bx1 = b.x + b.width / 2;
+      const bz0 = b.z - b.depth / 2;
+      const bz1 = b.z + b.depth / 2;
+      const pierH = b.height * 0.42;
+      const piers: [number, number][] = [
+        [bx0 + 0.25, bz0 + 0.25],
+        [bx1 - 0.25, bz0 + 0.25],
+        [bx0 + 0.25, bz1 - 0.25],
+        [bx1 - 0.25, bz1 - 0.25],
+      ];
+      for (const [px, pz] of piers) {
+        pushBox(
+          px,
+          0.32,
+          pz,
+          0.42,
+          pierH,
+          0.42,
+          {
+            top: "rgba(196, 184, 168, 0.52)",
+            front: "rgba(174, 160, 142, 0.55)",
+            back: "rgba(140, 128, 112, 0.45)",
+            right: "rgba(156, 142, 124, 0.5)",
+            left: "rgba(186, 172, 154, 0.56)",
+            stroke: "rgba(229, 214, 194, 0.65)",
+          },
+          0.8
+        );
+      }
+    };
+
+    const drawBuildingSteel = (b: BuildingMass) => {
+      const bx0 = b.x - b.width / 2;
+      const bx1 = b.x + b.width / 2;
+      const bz0 = b.z - b.depth / 2;
+      const bz1 = b.z + b.depth / 2;
+      const colStroke = "rgba(229, 196, 141, 0.88)";
+      const joistStroke = "rgba(200, 149, 70, 0.56)";
+      const baseY = layers.concrete ? 0.32 : 0.04;
+
+      for (let ix = 0; ix <= b.baysX; ix++) {
+        const cx = bx0 + (b.width * ix) / b.baysX;
+        for (let iz = 0; iz <= b.baysZ; iz++) {
+          const cz = bz0 + (b.depth * iz) / b.baysZ;
+          const isEdge = ix === 0 || ix === b.baysX || iz === 0 || iz === b.baysZ;
+          drawLine3D(
+            { x: cx, y: baseY, z: cz },
+            { x: cx, y: b.height, z: cz },
+            isEdge ? colStroke : "rgba(229, 196, 141, 0.46)",
+            isEdge ? 1.7 : 1.0
+          );
+        }
+      }
+
+      for (let ix = 0; ix <= b.baysX; ix++) {
+        const cx = bx0 + (b.width * ix) / b.baysX;
+        drawLine3D(
+          { x: cx, y: b.height, z: bz0 },
+          { x: cx, y: b.height, z: bz1 },
+          joistStroke,
+          1.2
+        );
+      }
+      for (let iz = 0; iz <= b.baysZ; iz++) {
+        const cz = bz0 + (b.depth * iz) / b.baysZ;
+        drawLine3D(
+          { x: bx0, y: b.height, z: cz },
+          { x: bx1, y: b.height, z: cz },
+          colStroke,
+          1.3
+        );
+      }
+    };
+
+    const drawBuildingShell = (b: BuildingMass) => {
+      const baseY = layers.concrete ? 0.32 : 0.05;
+      const shellH = Math.max(0.8, b.height - baseY);
+      pushBox(
+        b.x,
+        baseY,
+        b.z,
+        b.width,
+        shellH,
+        b.depth,
+        {
+          top: "rgba(38, 50, 70, 0.72)",
+          front: "rgba(52, 67, 92, 0.84)",
+          back: "rgba(30, 40, 56, 0.82)",
+          right: "rgba(38, 50, 68, 0.84)",
+          left: "rgba(62, 78, 104, 0.84)",
+          stroke: "rgba(229, 196, 141, 0.35)",
+        },
+        1.1
+      );
+
+      // Architectural storefront glass ribbon + dock-high overhead doors on front elevation
+      const frontZ = b.z + b.depth / 2 + 0.03;
+      const doorCount = Math.max(2, b.dockDoors);
+      const spacing = b.width / (doorCount + 1);
+      for (let i = 1; i <= doorCount; i++) {
+        const dx = b.x - b.width / 2 + spacing * i;
+        const dw = Math.min(0.92, spacing * 0.56);
+        const dh = Math.min(1.18, b.height * 0.44);
+        const isStorefront = i === 1 || i === doorCount;
+        const pts: Vec3[] = [
+          { x: dx - dw / 2, y: baseY + 0.06, z: frontZ },
+          { x: dx + dw / 2, y: baseY + 0.06, z: frontZ },
+          { x: dx + dw / 2, y: baseY + dh, z: frontZ },
+          { x: dx - dw / 2, y: baseY + dh, z: frontZ },
+        ].map((q) => q);
+        const proj = pts.map(projectPt);
+        const avgD = proj.reduce((a, q) => a + q.depth, 0) / proj.length - 0.15;
+        faces.push({
+          points: proj,
+          depth: avgD,
+          fill: isStorefront ? "rgba(103, 183, 220, 0.38)" : "rgba(229, 196, 141, 0.24)",
+          stroke: isStorefront ? "rgba(147, 212, 240, 0.85)" : "rgba(229, 196, 141, 0.72)",
           lineWidth: 1,
         });
       }
-
-      if (layers.structure) {
-        const colColor = layers.shell ? "rgba(56, 189, 248, 0.45)" : "rgba(56, 189, 248, 0.9)";
-        const joistColor = layers.shell ? "rgba(56, 189, 248, 0.28)" : "rgba(56, 189, 248, 0.65)";
-
-        for (let ix = 0; ix <= b.baysX; ix++) {
-          const cxPos = x0 + (b.width * ix) / b.baysX;
-          for (let iz = 0; iz <= b.baysZ; iz++) {
-            const czPos = z0 + (b.depth * iz) / b.baysZ;
-            drawLine3D(
-              { x: cxPos, y: y0, z: czPos },
-              { x: cxPos, y: y1, z: czPos },
-              colColor,
-              layers.shell ? 1 : 1.5
-            );
-          }
-          drawLine3D(
-            { x: cxPos, y: y1, z: z0 },
-            { x: cxPos, y: y1, z: z1 },
-            joistColor,
-            1.1
-          );
-        }
-        for (let iz = 0; iz <= b.baysZ; iz++) {
-          const czPos = z0 + (b.depth * iz) / b.baysZ;
-          drawLine3D(
-            { x: x0, y: y1, z: czPos },
-            { x: x1, y: y1, z: czPos },
-            joistColor,
-            1.1
-          );
-        }
-      }
-
-      if (layers.shell) {
-        const v000 = { x: x0, y: y0, z: z0 };
-        const v100 = { x: x1, y: y0, z: z0 };
-        const v101 = { x: x1, y: y0, z: z1 };
-        const v001 = { x: x0, y: y0, z: z1 };
-
-        const v010 = { x: x0, y: y1, z: z0 };
-        const v110 = { x: x1, y: y1, z: z0 };
-        const v111 = { x: x1, y: y1, z: z1 };
-        const v011 = { x: x0, y: y1, z: z1 };
-
-        const wallDefs = [
-          {
-            id: "front",
-            verts: [v001, v101, v111, v011],
-            fill: "rgba(30, 41, 59, 0.88)",
-            stroke: "rgba(217, 155, 38, 0.72)",
-            hasDoors: true,
-          },
-          {
-            id: "back",
-            verts: [v100, v000, v010, v110],
-            fill: "rgba(22, 31, 44, 0.86)",
-            stroke: "rgba(148, 163, 184, 0.45)",
-            hasDoors: false,
-          },
-          {
-            id: "right",
-            verts: [v101, v100, v110, v111],
-            fill: "rgba(25, 36, 51, 0.88)",
-            stroke: "rgba(217, 155, 38, 0.55)",
-            hasDoors: false,
-          },
-          {
-            id: "left",
-            verts: [v000, v001, v011, v010],
-            fill: "rgba(20, 29, 41, 0.88)",
-            stroke: "rgba(148, 163, 184, 0.5)",
-            hasDoors: false,
-          },
-        ];
-
-        const projectedWalls = wallDefs
-          .map((wd) => {
-            const pts = wd.verts.map(project3D);
-            const avgDepth = pts.reduce((acc, p) => acc + p.depth, 0) / pts.length;
-            return { ...wd, pts, avgDepth };
-          })
-          .sort((a, b) => a.avgDepth - b.avgDepth);
-
-        for (const wall of projectedWalls) {
-          drawPoly({
-            points: wall.pts,
-            depth: wall.avgDepth,
-            fill: wall.fill,
-            stroke: wall.stroke,
-            lineWidth: 1.25,
-          });
-
-          if (wall.hasDoors) {
-            for (let i = 1; i < b.baysX; i++) {
-              const jx = x0 + (b.width * i) / b.baysX;
-              drawLine3D(
-                { x: jx, y: y0, z: z1 + 0.01 },
-                { x: jx, y: y1, z: z1 + 0.01 },
-                "rgba(148, 163, 184, 0.22)",
-                0.8
-              );
-            }
-            drawLine3D(
-              { x: x0 + 0.1, y: y1 - 0.35, z: z1 + 0.02 },
-              { x: x1 - 0.1, y: y1 - 0.35, z: z1 + 0.02 },
-              "rgba(242, 184, 75, 0.8)",
-              1.6
-            );
-            const doorCount = Math.min(b.dockDoors, b.baysX);
-            const seg = b.width / doorCount;
-            for (let d = 0; d < doorCount; d++) {
-              const dx0 = x0 + d * seg + seg * 0.22;
-              const dx1 = x0 + (d + 1) * seg - seg * 0.22;
-              const dh = Math.min(1.55, b.height * 0.52);
-              const doorPts = [
-                { x: dx0, y: y0 + 0.05, z: z1 + 0.02 },
-                { x: dx1, y: y0 + 0.05, z: z1 + 0.02 },
-                { x: dx1, y: dh, z: z1 + 0.02 },
-                { x: dx0, y: dh, z: z1 + 0.02 },
-              ].map(project3D);
-              drawPoly({
-                points: doorPts,
-                depth: wall.avgDepth + 0.1,
-                fill: "rgba(11, 15, 20, 0.88)",
-                stroke: "rgba(217, 155, 38, 0.65)",
-                lineWidth: 0.9,
-              });
-            }
-          }
-        }
-      }
-
-      if (layers.roofMep) {
-        const roofVerts = [
-          { x: x0, y: y1 + 0.03, z: z0 },
-          { x: x1, y: y1 + 0.03, z: z0 },
-          { x: x1, y: y1 + 0.03, z: z1 },
-          { x: x0, y: y1 + 0.03, z: z1 },
-        ].map(project3D);
-
-        drawPoly({
-          points: roofVerts,
-          depth: 50,
-          fill: layers.shell ? "rgba(51, 65, 85, 0.72)" : "rgba(52, 211, 153, 0.12)",
-          stroke: "rgba(52, 211, 153, 0.78)",
-          lineWidth: 1.3,
-        });
-
-        drawLine3D(
-          { x: x0 + 0.8, y: y1 + 0.08, z: b.z },
-          { x: x1 - 0.8, y: y1 + 0.08, z: b.z },
-          "rgba(52, 211, 153, 0.65)",
-          1.4
-        );
-
-        const rtuSlots = Math.max(2, Math.min(6, Math.round(b.rtuCount / 1.2)));
-        for (let r = 0; r < rtuSlots; r++) {
-          const rx = x0 + ((r + 0.5) * b.width) / rtuSlots;
-          const rz = b.z + (r % 2 === 0 ? -0.55 : 0.55);
-          const rw = 0.65;
-          const rd = 0.55;
-          const rh = 0.42;
-          const topFace = [
-            { x: rx - rw / 2, y: y1 + rh, z: rz - rd / 2 },
-            { x: rx + rw / 2, y: y1 + rh, z: rz - rd / 2 },
-            { x: rx + rw / 2, y: y1 + rh, z: rz + rd / 2 },
-            { x: rx - rw / 2, y: y1 + rh, z: rz + rd / 2 },
-          ].map(project3D);
-          drawPoly({
-            points: topFace,
-            depth: 60,
-            fill: "rgba(16, 185, 129, 0.42)",
-            stroke: "rgba(52, 211, 153, 0.95)",
-            lineWidth: 1,
-          });
-        }
-      }
-
-      const labelPos = project3D({ x: b.x, y: y1 + 0.85, z: b.z });
-      ctx.font = "600 11px 'JetBrains Mono', monospace";
-      const textW = ctx.measureText(b.label).width;
-      ctx.fillStyle = "rgba(11, 15, 20, 0.85)";
-      ctx.strokeStyle = "rgba(217, 155, 38, 0.65)";
-      ctx.lineWidth = 1;
-      ctx.beginPath();
-      ctx.roundRect(labelPos.x - textW / 2 - 7, labelPos.y - 10, textW + 14, 20, 5);
-      ctx.fill();
-      ctx.stroke();
-      ctx.fillStyle = "#F8FAFC";
-      ctx.textAlign = "center";
-      ctx.textBaseline = "middle";
-      ctx.fillText(b.label, labelPos.x, labelPos.y);
     };
 
-    for (const b of sortedBuildings) {
-      renderBuilding(b);
+    const drawBuildingRoofMep = (b: BuildingMass) => {
+      // TPO roof membrane + architectural parapet coping
+      pushBox(
+        b.x,
+        b.height,
+        b.z,
+        b.width + 0.22,
+        0.24,
+        b.depth + 0.22,
+        {
+          top: "rgba(203, 213, 225, 0.24)",
+          front: "rgba(229, 196, 141, 0.48)",
+          back: "rgba(180, 131, 66, 0.38)",
+          right: "rgba(200, 149, 70, 0.42)",
+          left: "rgba(229, 196, 141, 0.52)",
+          stroke: "rgba(229, 196, 141, 0.78)",
+        },
+        1.0
+      );
+
+      // Rooftop mechanical units (RTUs)
+      const count = Math.max(1, b.rtuCount);
+      for (let i = 0; i < count; i++) {
+        const rx = b.x - b.width * 0.3 + (b.width * 0.6 * (i + 0.5)) / count;
+        const rz = b.z - b.depth * 0.1;
+        pushBox(
+          rx,
+          b.height + 0.24,
+          rz,
+          0.95,
+          0.44,
+          0.85,
+          {
+            top: "rgba(103, 183, 220, 0.56)",
+            front: "rgba(56, 152, 196, 0.5)",
+            back: "rgba(38, 112, 148, 0.46)",
+            right: "rgba(44, 130, 170, 0.48)",
+            left: "rgba(103, 183, 220, 0.54)",
+            stroke: "rgba(165, 226, 250, 0.85)",
+          },
+          0.9
+        );
+      }
+    };
+
+    // Collect polygon faces for Concrete, Shell, and Roof & MEP
+    for (const b of buildings) {
+      if (layers.concrete) drawBuildingConcrete(b);
+      if (layers.shell) drawBuildingShell(b);
+      if (layers.roofMep) drawBuildingRoofMep(b);
     }
 
-    const compX = w - 42;
-    const compY = 42;
-    ctx.beginPath();
-    ctx.arc(compX, compY, 20, 0, Math.PI * 2);
-    ctx.fillStyle = "rgba(11, 15, 20, 0.78)";
-    ctx.fill();
-    ctx.strokeStyle = "rgba(148, 163, 184, 0.35)";
-    ctx.lineWidth = 1;
-    ctx.stroke();
+    // Painter's algorithm sort (far -> near)
+    faces.sort((a, b) => b.depth - a.depth);
+    for (const face of faces) {
+      drawPoly(face);
+    }
 
-    const nx = compX - Math.sin(yaw) * 13;
-    const ny = compY - Math.cos(yaw) * 13;
-    ctx.beginPath();
-    ctx.moveTo(compX, compY);
-    ctx.lineTo(nx, ny);
-    ctx.strokeStyle = "#F2B84B";
-    ctx.lineWidth = 2;
-    ctx.stroke();
-    ctx.fillStyle = "#F2B84B";
-    ctx.font = "700 9px 'JetBrains Mono', monospace";
+    // Draw structural steel on top when shell is hidden (cutaway), or cleanly integrated
+    if (layers.steel) {
+      for (const b of buildings) {
+        drawBuildingSteel(b);
+      }
+    }
+
+    // Subtle building architectural callouts
+    ctx.font = '500 10px "JetBrains Mono", monospace';
     ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("N", nx + (nx - compX) * 0.42, ny + (ny - compY) * 0.42);
-
-    ctx.restore();
+    for (const b of buildings) {
+      const labelPt = projectPt({ x: b.x, y: b.height + 1.05, z: b.z });
+      const text = b.label.toUpperCase();
+      const tw = ctx.measureText(text).width + 14;
+      ctx.fillStyle = "rgba(7, 9, 13, 0.78)";
+      ctx.strokeStyle = "rgba(229, 196, 141, 0.36)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.roundRect(labelPt.x - tw / 2, labelPt.y - 10, tw, 18, 4);
+      ctx.fill();
+      ctx.stroke();
+      ctx.fillStyle = "#F4EFE6";
+      ctx.fillText(text, labelPt.x, labelPt.y + 2.5);
+    }
   }, [project, layers, yaw, pitch, zoom]);
 
-  const handlePointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
+  const onPointerDown = (e: React.PointerEvent<HTMLCanvasElement>) => {
     setAutoRotate(false);
     draggingRef.current = { active: true, lastX: e.clientX, lastY: e.clientY };
     e.currentTarget.setPointerCapture(e.pointerId);
   };
 
-  const handlePointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
+  const onPointerMove = (e: React.PointerEvent<HTMLCanvasElement>) => {
     if (!draggingRef.current.active) return;
     const dx = e.clientX - draggingRef.current.lastX;
     const dy = e.clientY - draggingRef.current.lastY;
-    draggingRef.current.lastX = e.clientX;
-    draggingRef.current.lastY = e.clientY;
-    setYaw((prev) => prev + dx * 0.0085);
+    draggingRef.current = { active: true, lastX: e.clientX, lastY: e.clientY };
+    setYaw((prev) => prev + dx * 0.008);
     setPitch((prev) => Math.max(0.12, Math.min(1.42, prev + dy * 0.007)));
   };
 
-  const handlePointerUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
+  const onPointerUp = (e: React.PointerEvent<HTMLCanvasElement>) => {
     draggingRef.current.active = false;
-    e.currentTarget.releasePointerCapture(e.pointerId);
+    try {
+      e.currentTarget.releasePointerCapture(e.pointerId);
+    } catch {
+      /* ignore */
+    }
   };
 
-  const presets: { id: CameraPreset; label: string }[] = [
-    { id: "iso", label: "Isometric" },
-    { id: "cutaway", label: "Cutaway" },
-    { id: "plan", label: "Site Plan" },
-    { id: "elevation", label: "Elevation" },
-  ];
+  const totalSqFtFact = project.publishedFacts.find((f) =>
+    f.label.toLowerCase().includes("area")
+  );
+  const siteFact = project.publishedFacts.find((f) =>
+    f.label.toLowerCase().includes("site")
+  );
+
   return (
-    <section id="explorer" className="border-t border-white/[0.08] bg-obsidian py-20 sm:py-24">
-      <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-        {/* Clean editorial header */}
-        <div className="flex flex-col justify-between gap-4 lg:flex-row lg:items-end">
-          <div>
-            <p className="flex items-center gap-3 font-mono text-[11px] font-medium uppercase tracking-[0.22em] text-amberGlow">
-              <span className="inline-block h-px w-6 bg-amberForge" />
-              Interactive 3D Site &amp; Building Explorer
+    <section
+      id="explorer"
+      className="relative border-t border-champagne/15 bg-obsidian py-24 sm:py-32"
+    >
+      <div className="pointer-events-none absolute inset-0 bg-architectural-grid opacity-45" />
+      <div className="relative mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
+        {/* Luxury editorial header */}
+        <div className="flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
+          <div className="max-w-2xl">
+            <p className="flex items-center gap-3 font-mono text-[11px] font-medium uppercase tracking-[0.24em] text-champagne">
+              <span className="inline-block h-px w-7 bg-bronze" />
+              Architectural 3D Studio
             </p>
-            <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl">
-              Inspect Project Massing &amp; Trade Layers
+            <h2 className="mt-4 font-serif text-4xl font-semibold leading-[1.05] tracking-tight text-alabaster sm:text-5xl">
+              Inspect Every Structural Layer{" "}
+              <span className="italic text-champagne">Before You Break Ground.</span>
             </h2>
-            <p className="mt-2.5 max-w-2xl text-sm leading-relaxed text-steelText sm:text-base">
-              Orbit 360°, switch architectural views, and isolate site concrete, steel structure,
-              exterior shell, and roof/MEP layers across all {EXPLORER_PROJECTS.length} Gardner projects.
+            <p className="mt-4 text-sm leading-relaxed text-steelText sm:text-[15px]">
+              Orbit, slice, and isolate site pads, concrete &amp; tilt-wall foundations, structural
+              steel, exterior shell, and rooftop MEP systems across our featured North Texas
+              commercial layouts.
             </p>
           </div>
-
-          <div className="flex items-center gap-2 font-mono text-[11px] uppercase tracking-[0.14em] text-slate-400">
-            <Box className="h-3.5 w-3.5 text-amberGlow" />
-            <span>Illustrative Schematic Massing</span>
+          <div className="flex flex-wrap items-center gap-2">
+            <span className="inline-flex items-center gap-2 rounded-full border border-champagne/25 bg-slateCard/80 px-3.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.16em] text-champagne">
+              <Box className="h-3.5 w-3.5" />
+              Illustrative 3D Massing Study
+            </span>
           </div>
         </div>
 
-        {/* Compact project selector: native select on mobile so canvas is immediately visible, sleek horizontal strip on desktop */}
-        <div className="mt-7">
-          <div className="sm:hidden">
-            <label htmlFor="explorer-project-select" className="mb-1.5 block font-mono text-[10px] uppercase tracking-[0.18em] text-slate-400">
-              Select Project ({EXPLORER_PROJECTS.length})
-            </label>
-            <select
-              id="explorer-project-select"
-              value={project.id}
-              onChange={(e) => onSelectProject(e.target.value)}
-              className="w-full rounded-xl border border-white/15 bg-slateDeep px-3.5 py-3 text-sm font-medium text-white outline-none focus:border-amberGlow"
-            >
-              {EXPLORER_PROJECTS.map((item) => (
-                <option key={item.id} value={item.id}>
-                  {item.name} — {item.locationLabel}
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div
-            role="tablist"
-            aria-label="Select project to inspect in 3D"
-            className="scrollbar-none hidden gap-2 overflow-x-auto pb-2 sm:flex"
-          >
-            {EXPLORER_PROJECTS.map((item) => {
-              const active = item.id === project.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  role="tab"
-                  aria-selected={active}
-                  onClick={() => onSelectProject(item.id)}
-                  data-explorer-project={item.id}
-                  className={[
-                    "shrink-0 rounded-lg border px-3.5 py-2 text-left transition",
-                    active
-                      ? "border-amberForge bg-amberForge/15 text-white"
-                      : "border-white/[0.08] bg-slateDeep/70 text-slate-300 hover:border-white/25 hover:text-white",
-                  ].join(" ")}
-                >
-                  <div className="whitespace-nowrap font-display text-xs font-semibold">
-                    {item.name}
-                  </div>
-                  <div className="mt-0.5 whitespace-nowrap font-mono text-[10px] text-slate-400">
-                    {item.locationLabel}
-                  </div>
-                </button>
-              );
-            })}
-          </div>
+        {/* Project selector strip */}
+        <div className="mt-8 flex flex-wrap gap-2">
+          {EXPLORER_PROJECTS.map((item) => {
+            const selected = item.id === project.id;
+            return (
+              <button
+                key={item.id}
+                type="button"
+                onClick={() => onSelectProject(item.id)}
+                className={
+                  "rounded-lg border px-4 py-2 text-xs font-medium transition " +
+                  (selected
+                    ? "border-champagne/70 bg-champagne/15 text-alabaster shadow-sm"
+                    : "border-white/[0.08] bg-obsidianSoft/80 text-steelText hover:border-champagne/35 hover:text-alabaster")
+                }
+              >
+                {item.canonicalName}
+              </button>
+            );
+          })}
         </div>
 
-        {/* Explorer stage + sidebar */}
-        <div className="mt-4 grid grid-cols-1 gap-6 lg:grid-cols-12">
-          {/* 3D Canvas Stage */}
-          <div className="relative overflow-hidden rounded-2xl border border-white/[0.1] bg-[#090d12] shadow-architectural lg:col-span-8">
-            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] bg-slateDeep/80 px-4 py-3">
-              <div className="flex items-center gap-2.5 text-xs text-slate-200">
-                <Compass className="h-4 w-4 text-amberGlow" />
-                <span className="font-display font-semibold text-white">{project.name}</span>
-                <span className="hidden text-slate-500 sm:inline">·</span>
-                <span className="hidden font-mono text-[11px] text-slate-400 sm:inline">
-                  Drag to orbit 360°
-                </span>
-              </div>
-
-              <div className="flex items-center gap-1 rounded-lg border border-white/[0.08] bg-obsidian/90 p-1">
-                {presets.map((preset) => (
+        {/* Studio viewport + right architectural control rail */}
+        <div className="mt-6 grid grid-cols-1 gap-6 lg:grid-cols-12">
+          {/* 3D Drafting Studio Canvas */}
+          <div className="overflow-hidden rounded-2xl border border-champagne/20 bg-obsidianSoft shadow-studio lg:col-span-8">
+            {/* Top studio bar: presets + orbit tools */}
+            <div className="flex flex-wrap items-center justify-between gap-3 border-b border-white/[0.08] bg-obsidian/90 px-4 py-3">
+              <div className="flex flex-wrap items-center gap-1.5">
+                {(
+                  [
+                    { id: "iso", label: "Isometric" },
+                    { id: "plan", label: "Site Plan" },
+                    { id: "elevation", label: "Elevation" },
+                    { id: "cutaway", label: "Cutaway" },
+                  ] as { id: CameraPreset; label: string }[]
+                ).map((preset) => (
                   <button
                     key={preset.id}
                     type="button"
                     onClick={() => applyPreset(preset.id)}
-                    className={[
-                      "whitespace-nowrap rounded-md px-2.5 py-1 font-mono text-[11px] font-medium transition",
-                      activePreset === preset.id
-                        ? "bg-amberForge text-obsidian font-semibold"
-                        : "text-slate-300 hover:bg-white/[0.06] hover:text-white",
-                    ].join(" ")}
+                    className={
+                      "rounded-md px-3 py-1.5 font-mono text-[10px] uppercase tracking-[0.14em] transition " +
+                      (activePreset === preset.id
+                        ? "bg-amberForge font-semibold text-obsidian"
+                        : "border border-white/[0.08] bg-white/[0.02] text-slate-300 hover:border-champagne/40 hover:text-alabaster")
+                    }
                   >
                     {preset.label}
                   </button>
                 ))}
               </div>
-            </div>
 
-            <div className="relative h-[380px] w-full select-none sm:h-[490px]">
-              <canvas
-                ref={canvasRef}
-                onPointerDown={handlePointerDown}
-                onPointerMove={handlePointerMove}
-                onPointerUp={handlePointerUp}
-                onPointerCancel={handlePointerUp}
-                className="h-full w-full cursor-grab touch-none active:cursor-grabbing"
-              />
-
-              <div className="absolute bottom-3.5 left-3.5 flex items-center gap-1 rounded-lg border border-white/10 bg-obsidian/90 p-1.5 backdrop-blur-md">
+              <div className="flex items-center gap-1.5">
                 <button
                   type="button"
-                  title="Zoom in"
+                  onClick={() => setAutoRotate((r) => !r)}
+                  className={
+                    "inline-flex items-center gap-1.5 rounded-md border px-2.5 py-1.5 font-mono text-[10px] uppercase tracking-[0.12em] transition " +
+                    (autoRotate
+                      ? "border-champagne/60 bg-champagne/15 text-champagne"
+                      : "border-white/[0.08] bg-white/[0.02] text-slate-300 hover:border-champagne/35 hover:text-alabaster")
+                  }
+                >
+                  <Compass className="h-3.5 w-3.5" />
+                  Orbit
+                </button>
+                <button
+                  type="button"
+                  aria-label="Zoom in"
                   onClick={() => setZoom((z) => Math.min(1.5, Number((z + 0.12).toFixed(2))))}
-                  className="rounded p-1.5 text-slate-300 transition hover:bg-white/10 hover:text-white"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-white/[0.08] bg-white/[0.02] text-slate-300 transition hover:border-champagne/40 hover:text-alabaster"
                 >
                   <Maximize2 className="h-3.5 w-3.5" />
                 </button>
                 <button
                   type="button"
-                  title="Zoom out"
+                  aria-label="Zoom out"
                   onClick={() => setZoom((z) => Math.max(0.7, Number((z - 0.12).toFixed(2))))}
-                  className="rounded p-1.5 text-slate-300 transition hover:bg-white/10 hover:text-white"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-white/[0.08] bg-white/[0.02] text-slate-300 transition hover:border-champagne/40 hover:text-alabaster"
                 >
                   <Minimize2 className="h-3.5 w-3.5" />
                 </button>
                 <button
                   type="button"
-                  title="Reset view"
+                  aria-label="Reset camera"
                   onClick={() => applyPreset("iso")}
-                  className="rounded p-1.5 text-slate-300 transition hover:bg-white/10 hover:text-white"
+                  className="inline-flex h-8 w-8 items-center justify-center rounded-md border border-white/[0.08] bg-white/[0.02] text-slate-300 transition hover:border-champagne/40 hover:text-alabaster"
                 >
                   <RotateCcw className="h-3.5 w-3.5" />
                 </button>
-                <div className="mx-0.5 h-4 w-px bg-white/10" />
-                <button
-                  type="button"
-                  onClick={() => setAutoRotate((r) => !r)}
-                  className={[
-                    "rounded px-2.5 py-1 font-mono text-[11px] font-medium transition",
-                    autoRotate
-                      ? "bg-amberForge/20 text-amberGlow"
-                      : "text-slate-300 hover:bg-white/10 hover:text-white",
-                  ].join(" ")}
-                >
-                  {autoRotate ? "Orbiting" : "Auto-Orbit"}
-                </button>
               </div>
+            </div>
 
-              <div className="pointer-events-none absolute bottom-3.5 right-3.5 hidden rounded-md border border-white/[0.08] bg-obsidian/80 px-2.5 py-1 font-mono text-[10px] text-slate-400 backdrop-blur sm:block">
-                Illustrative schematic · Not engineering drawings
+            {/* Interactive canvas */}
+            <div className="relative h-[360px] w-full sm:h-[440px]">
+              <canvas
+                ref={canvasRef}
+                onPointerDown={onPointerDown}
+                onPointerMove={onPointerMove}
+                onPointerUp={onPointerUp}
+                onPointerCancel={onPointerUp}
+                className="h-full w-full cursor-grab touch-none active:cursor-grabbing"
+              />
+              <div className="pointer-events-none absolute bottom-3 left-4 right-4 flex flex-wrap items-center justify-between gap-2">
+                <span className="rounded-md border border-white/10 bg-obsidian/75 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-alabasterMuted backdrop-blur-md">
+                  Drag to Orbit · {project.massing.buildings.length} Building
+                  {project.massing.buildings.length === 1 ? "" : "s"}
+                </span>
+                <span className="rounded-md border border-champagne/20 bg-obsidian/75 px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.14em] text-champagne backdrop-blur-md">
+                  {Object.values(layers).filter(Boolean).length} / 5 Layers Active
+                </span>
+              </div>
+            </div>
+
+            {/* Bottom verified architectural readout */}
+            <div className="grid grid-cols-2 gap-3 border-t border-white/[0.08] bg-obsidian/90 px-5 py-4 sm:grid-cols-4">
+              <div>
+                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-steelText">
+                  Published Area
+                </p>
+                <p className="mt-1 font-display text-sm font-semibold text-alabaster">
+                  {totalSqFtFact?.value ?? "See Brief"}
+                </p>
+              </div>
+              <div>
+                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-steelText">
+                  Site / Sector
+                </p>
+                <p className="mt-1 font-display text-sm font-semibold text-alabaster">
+                  {siteFact?.value ?? project.category}
+                </p>
+              </div>
+              <div>
+                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-steelText">
+                  Location
+                </p>
+                <p className="mt-1 font-display text-sm font-semibold text-alabaster">
+                  {project.locationLabel}
+                </p>
+              </div>
+              <div>
+                <p className="font-mono text-[10px] uppercase tracking-[0.16em] text-steelText">
+                  Project Type
+                </p>
+                <p className="mt-1 font-display text-sm font-semibold text-champagne">
+                  {project.category}
+                </p>
               </div>
             </div>
           </div>
 
-          {/* Right Sidebar: Trade Layers + Published Project Facts */}
-          <div className="flex flex-col gap-4 lg:col-span-4">
-            <div className="rounded-2xl border border-white/[0.08] bg-slateDeep/70 p-5">
-              <div className="flex items-center justify-between">
-                <div className="flex items-center gap-2 font-display text-sm font-semibold uppercase tracking-wider text-white">
-                  <Layers className="h-4 w-4 text-amberGlow" />
-                  <span>Trade Layers</span>
+          {/* Right rail: 5 Trade Layers + Project Brief */}
+          <div className="flex flex-col gap-5 lg:col-span-4">
+            <div className="glass-studio rounded-2xl border border-champagne/20 p-5 shadow-architectural">
+              <div className="flex items-center justify-between gap-2">
+                <div className="flex items-center gap-2">
+                  <Layers className="h-4 w-4 text-champagne" />
+                  <h3 className="font-display text-sm font-semibold uppercase tracking-[0.14em] text-alabaster">
+                    Structural Layers
+                  </h3>
                 </div>
-                <span className="font-mono text-[11px] text-slate-400">
-                  {Object.values(layers).filter(Boolean).length} / 4 active
-                </span>
+                <button
+                  type="button"
+                  onClick={() => setLayers({ ...ALL_LAYERS_ON })}
+                  className="font-mono text-[10px] uppercase tracking-[0.14em] text-champagne hover:underline"
+                >
+                  Show All
+                </button>
               </div>
 
-              <div className="mt-3.5 space-y-2">
+              <div className="mt-4 space-y-2">
                 {TRADE_LAYERS.map((layer) => {
-                  const enabled = layers[layer.id];
+                  const active = layers[layer.id];
                   return (
                     <button
                       key={layer.id}
                       type="button"
                       onClick={() => toggleLayer(layer.id)}
-                      className={[
-                        "flex w-full items-center justify-between gap-3 rounded-xl border px-3.5 py-2.5 text-left transition",
-                        enabled
-                          ? "border-white/15 bg-obsidian/85 text-white"
-                          : "border-white/[0.05] bg-obsidian/35 text-slate-500 hover:border-white/10",
-                      ].join(" ")}
+                      className={
+                        "flex w-full items-start gap-3 rounded-xl border px-3.5 py-2.5 text-left transition " +
+                        (active
+                          ? "border-champagne/35 bg-obsidian/85 text-alabaster"
+                          : "border-white/[0.06] bg-obsidian/35 text-steelText opacity-65 hover:opacity-100")
+                      }
                     >
-                      <div className="flex items-start gap-2.5">
-                        <span
-                          className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full"
-                          style={{
-                            backgroundColor: enabled ? layer.colorHex : "#475569",
-                          }}
-                        />
-                        <div>
-                          <div className="text-xs font-semibold">{layer.label}</div>
-                          <div className="mt-0.5 text-[11px] leading-snug text-slate-400">
-                            {layer.shortDesc}
-                          </div>
-                        </div>
-                      </div>
-                      <Eye
-                        className={[
-                          "h-4 w-4 shrink-0",
-                          enabled ? "text-amberGlow" : "text-slate-600",
-                        ].join(" ")}
+                      <span
+                        className="mt-1 h-2.5 w-2.5 shrink-0 rounded-full"
+                        style={{
+                          backgroundColor: active ? layer.color : "transparent",
+                          border: `1.5px solid ${layer.color}`,
+                        }}
                       />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center justify-between gap-2">
+                          <span className="text-xs font-semibold">{layer.label}</span>
+                          <Eye
+                            className={
+                              "h-3.5 w-3.5 " +
+                              (active ? "text-champagne" : "text-slate-600")
+                            }
+                          />
+                        </div>
+                        <p className="mt-0.5 text-[11px] leading-snug text-steelText">
+                          {layer.description}
+                        </p>
+                      </div>
                     </button>
                   );
                 })}
               </div>
             </div>
 
-            <div className="flex-1 rounded-2xl border border-white/[0.08] bg-slateDeep/70 p-5">
-              <div className="flex items-center justify-between gap-2">
-                <span className="font-display text-sm font-semibold text-white">
-                  {project.name}
-                </span>
-                <span className="font-mono text-[10px] uppercase tracking-wider text-amberGlow">
-                  {project.category}
-                </span>
-              </div>
-              <div className="mt-1 font-mono text-[11px] text-slate-400">
-                {project.addressPublished ?? project.locationLabel}
-              </div>
-
-              <dl className="mt-4 grid grid-cols-2 gap-x-4 gap-y-3 border-t border-white/[0.08] pt-4 text-xs">
-                {project.publishedFacts.slice(0, 4).map((f) => (
-                  <div key={f.label}>
-                    <dt className="font-mono text-[10px] uppercase tracking-wider text-slate-500">
-                      {f.label}
-                    </dt>
-                    <dd className="mt-0.5 font-medium text-white">{f.value}</dd>
-                  </div>
-                ))}
-              </dl>
-
-              <p className="mt-4 border-t border-white/[0.06] pt-3 text-[11px] leading-relaxed text-slate-400">
-                3D massing shapes are illustrative placeholders (not CAD or as-built dimensions).
+            {/* Selected project verified card */}
+            <div className="rounded-2xl border border-white/[0.08] bg-obsidianSoft/90 p-5">
+              <p className="font-mono text-[10px] uppercase tracking-[0.18em] text-champagne">
+                Selected Portfolio Reference
               </p>
-
-              <a
-                href={project.sourceUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="mt-3 inline-flex items-center gap-1.5 font-mono text-[11px] font-medium uppercase tracking-wider text-amberGlow transition hover:text-white"
-              >
-                <span>Published Project Sheet</span>
-                <span aria-hidden="true">↗</span>
-              </a>
+              <h4 className="mt-1.5 font-serif text-2xl font-semibold text-alabaster">
+                {project.canonicalName}
+              </h4>
+              <p className="mt-1 text-xs text-steelText">{project.statusLabel}</p>
+              <p className="mt-3 text-xs leading-relaxed text-slate-300">
+                {project.summary}
+              </p>
+              <div className="mt-4 border-t border-white/[0.08] pt-3">
+                <p className="font-mono text-[10px] uppercase tracking-[0.14em] text-steelText">
+                  Illustrative Massing Note
+                </p>
+                <p className="mt-1 text-[11px] leading-relaxed text-alabasterMuted">
+                  3D massing geometry and layer envelopes are illustrative architectural studies
+                  paired with Gardner Construction&apos;s published project facts.
+                </p>
+              </div>
             </div>
           </div>
         </div>

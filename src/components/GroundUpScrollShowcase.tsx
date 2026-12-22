@@ -345,7 +345,7 @@ export const GroundUpScrollShowcase: React.FC<GroundUpScrollShowcaseProps> = ({
       aria-label="Ground-Up Build Process"
       className={
         reducedMotion
-          ? "relative border-t border-white/[0.08] bg-obsidian"
+          ? "relative border-t border-champagne/15 bg-obsidian"
           : "relative h-[340vh] border-t border-white/[0.08] bg-obsidian"
       }
     >
@@ -382,7 +382,7 @@ export const GroundUpScrollShowcase: React.FC<GroundUpScrollShowcaseProps> = ({
                 <span className="inline-block h-px w-6 bg-amberForge" />
                 Ground-Up Build Process
               </p>
-              <h2 className="mt-2 max-w-2xl font-display text-2xl font-bold leading-[1.08] tracking-tight text-white drop-shadow sm:text-4xl lg:text-[2.6rem]">
+              <h2 className="mt-2 max-w-2xl font-serif text-3xl font-semibold leading-[1.08] tracking-tight text-white drop-shadow sm:text-4xl lg:text-[2.6rem]">
                 From Raw Site to Turnkey Campus
               </h2>
             </div>
@@ -405,7 +405,7 @@ export const GroundUpScrollShowcase: React.FC<GroundUpScrollShowcaseProps> = ({
                   <span className="text-white/35">·</span>
                   <span className="text-slate-300">{activeStage.sheet}</span>
                 </div>
-                <h3 className="mt-1.5 font-display text-2xl font-bold tracking-tight text-white sm:text-3xl">
+                <h3 className="mt-1.5 font-serif text-3xl font-semibold tracking-tight text-white sm:text-3xl">
                   {activeStage.title}
                 </h3>
                 <p className="mt-2 text-sm leading-relaxed text-slate-200/90 sm:text-[15px]">

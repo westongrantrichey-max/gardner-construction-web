@@ -5,14 +5,14 @@
 @layer base {
   html {
     scroll-padding-top: 5.5rem;
-    background-color: #0b0f14;
-    color: #f1f5f9;
+    background-color: #07090d;
+    color: #f4efe6;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
   }
 
   ::selection {
-    background-color: rgba(217, 155, 38, 0.35);
+    background-color: rgba(200, 149, 70, 0.35);
     color: #ffffff;
   }
 }
@@ -27,15 +27,25 @@
 
 .bg-architectural-grid {
   background-image:
-    linear-gradient(to right, rgba(148, 163, 184, 0.05) 1px, transparent 1px),
-    linear-gradient(to bottom, rgba(148, 163, 184, 0.05) 1px, transparent 1px);
-  background-size: 48px 48px;
+    linear-gradient(to right, rgba(229, 196, 141, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(229, 196, 141, 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
 }
 
 .bg-blueprint-radial {
   background:
-    radial-gradient(circle at 20% 15%, rgba(217, 155, 38, 0.12), transparent 44%),
-    radial-gradient(circle at 82% 24%, rgba(56, 189, 248, 0.06), transparent 40%);
+    radial-gradient(circle at 18% 14%, rgba(200, 149, 70, 0.14), transparent 46%),
+    radial-gradient(circle at 84% 22%, rgba(229, 196, 141, 0.06), transparent 42%);
+}
+
+.glass-studio {
+  background: linear-gradient(180deg, rgba(20, 27, 39, 0.72) 0%, rgba(12, 16, 23, 0.88) 100%);
+  backdrop-filter: blur(18px);
+  -webkit-backdrop-filter: blur(18px);
+}
+
+.hairline-gold {
+  background: linear-gradient(90deg, transparent 0%, rgba(229, 196, 141, 0.35) 25%, rgba(229, 196, 141, 0.35) 75%, transparent 100%);
 }
 
 /* Scroll film hero (MAKE READY / ConTex engine) */
@@ -46,26 +56,25 @@
   --head: 64px;
 }
 .build-picture {
-  background: #0b0f14;
+  background: #07090d;
 }
-/* Stronger, richer architectural scrim so headlines and side copy stay razor-sharp over bright concrete */
 .build-shade {
   background:
     linear-gradient(
       to top,
-      rgba(11, 15, 20, 0.96) 0%,
-      rgba(11, 15, 20, 0.88) 18%,
-      rgba(11, 15, 20, 0.62) 34%,
-      rgba(11, 15, 20, 0.22) 50%,
-      rgba(11, 15, 20, 0) 62%
+      rgba(7, 9, 13, 0.97) 0%,
+      rgba(7, 9, 13, 0.88) 19%,
+      rgba(7, 9, 13, 0.6) 36%,
+      rgba(7, 9, 13, 0.2) 52%,
+      rgba(7, 9, 13, 0) 64%
     ),
     linear-gradient(
       to right,
-      rgba(11, 15, 20, 0.45) 0%,
-      rgba(11, 15, 20, 0.15) 30%,
-      rgba(11, 15, 20, 0) 52%
+      rgba(7, 9, 13, 0.5) 0%,
+      rgba(7, 9, 13, 0.16) 32%,
+      rgba(7, 9, 13, 0) 54%
     ),
-    linear-gradient(to bottom, rgba(11, 15, 20, 0.62) 0%, rgba(11, 15, 20, 0) 18%);
+    linear-gradient(to bottom, rgba(7, 9, 13, 0.68) 0%, rgba(7, 9, 13, 0) 20%);
 }
 .build-copy {
   position: absolute;
@@ -78,7 +87,7 @@
   left: 0;
   bottom: 0;
   width: 100%;
-  max-width: 680px;
+  max-width: 720px;
   will-change: transform, opacity;
 }
 .build-block.build-first {
@@ -87,7 +96,7 @@
 .build-copy h1,
 .build-copy h2,
 .build-copy p {
-  text-shadow: 0 4px 24px rgba(0, 0, 0, 0.72);
+  text-shadow: 0 6px 28px rgba(0, 0, 0, 0.78);
 }
 .build-open {
   display: flex;
@@ -96,8 +105,8 @@
 }
 .build-h1 {
   max-width: 22ch;
-  font-size: clamp(2.15rem, 3.9vw, 3.75rem);
-  line-height: 1.03;
+  font-size: clamp(2.25rem, 4.1vw, 4rem);
+  line-height: 1.02;
   letter-spacing: -0.025em;
 }
 .build-h1 span {
@@ -125,80 +134,22 @@
   }
   .build-open-side {
     flex: 0 0 auto;
-    width: 27rem;
+    width: 28rem;
     padding-bottom: 4px;
   }
 }
-@media (max-width: 767px), (max-width: 1100px) and (orientation: portrait) {
-  .build-scroll {
-    height: 820svh;
-  }
-  .build-stage {
-    --head: 0px;
-    --band: clamp(52vw, calc(100svh - 4rem - 415px), 58vw);
-  }
-  .build-picture {
-    top: var(--head);
-    bottom: auto;
-    height: var(--band);
-  }
-  .build-shade {
-    background: linear-gradient(
-      to bottom,
-      #0b0f14 var(--head),
-      rgba(11, 15, 20, 0.15) calc(var(--head) + 20px),
-      rgba(11, 15, 20, 0) calc(var(--head) + var(--band) - 56px),
-      #0b0f14 calc(var(--head) + var(--band))
-    );
-  }
+@media (max-width: 640px) {
   .build-copy {
-    top: calc(var(--head) + var(--band) + 14px);
-    bottom: auto;
-  }
-  .build-block {
-    top: 0;
-    bottom: auto;
+    left: 16px;
+    right: 16px;
+    bottom: 124px;
   }
   .build-h1 {
-    font-size: clamp(1.75rem, 7.2vw, 2.3rem);
-    line-height: 1.06;
-  }
-  .build-open {
-    gap: 12px;
-  }
-  .build-open-side .build-ctas {
-    margin-top: 14px;
+    font-size: clamp(1.85rem, 7.6vw, 2.45rem);
   }
 }
-
-.process-range {
-  -webkit-appearance: none;
-  appearance: none;
-  height: 6px;
-  border-radius: 999px;
-  background: linear-gradient(to right, #d99b26 0%, #f2b84b var(--fill, 0%), rgba(148, 163, 184, 0.25) var(--fill, 0%));
-  outline: none;
-}
-.process-range::-webkit-slider-thumb {
-  -webkit-appearance: none;
-  appearance: none;
-  width: 22px;
-  height: 22px;
-  border-radius: 999px;
-  background: #f2b84b;
-  border: 3px solid #0b0f14;
-  box-shadow: 0 0 0 1px rgba(242, 184, 75, 0.8), 0 0 16px rgba(242, 184, 75, 0.45);
-  cursor: grab;
-}
-.process-range::-moz-range-thumb {
-  width: 18px;
-  height: 18px;
-  border-radius: 999px;
-  background: #f2b84b;
-  border: 3px solid #0b0f14;
-  box-shadow: 0 0 0 1px rgba(242, 184, 75, 0.8);
-  cursor: grab;
-}
-.process-range:focus-visible {
-  box-shadow: 0 0 0 3px rgba(242, 184, 75, 0.45);
+@media (prefers-reduced-motion: reduce) {
+  .build-scroll {
+    height: auto;
+  }
 }

@@ -1,5 +1,5 @@
 import { assetUrl } from "../lib/assetUrl";
-export type TradeLayerId = "site" | "structure" | "shell" | "roofMep";
+export type TradeLayerId = "site" | "concrete" | "steel" | "shell" | "roofMep";
 
 export interface BuildingMass {
   id: string;
@@ -37,7 +37,15 @@ export interface PublishedFact {
 /** A project exactly as published on gardner-construction.com. Every fact below is quoted or paraphrased from that site. */
 export interface GardnerProject {
   id: string;
+  /** Canonical ConTex OS (6a2b6909418f51513e3c58c6) project key for executive rollup sync. */
+  osProjectKey: string;
+  /** Canonical display name standardized across Gardner Construction and ConTex OS. */
+  canonicalName: string;
   name: string;
+  /** Historical or secondary naming aliases mapped cleanly to canonicalName. */
+  aliases?: string[];
+  /** Verified published square footage (null when not published on gardner-construction.com). */
+  sqftPublished?: number | null;
   /** Name as it appears on the live portfolio page, if different from the detail page title. */
   portfolioLabel?: string;
   city: string;
@@ -59,7 +67,10 @@ export interface GardnerProject {
 export const GARDNER_PROJECTS: GardnerProject[] = [
   {
     id: "terrell-flex-space",
+    osProjectKey: "terrell-flex-space",
+    canonicalName: "Terrell Flex Space",
     name: "Terrell Flex Space",
+    sqftPublished: 60000,
     city: "Terrell",
     locationLabel: "Terrell, TX",
     addressPublished: "15720 SH 205, Terrell, TX",
@@ -86,7 +97,10 @@ export const GARDNER_PROJECTS: GardnerProject[] = [
   },
   {
     id: "scaleup-business-park-rockwall",
+    osProjectKey: "scaleup-business-park-rockwall",
+    canonicalName: "ScaleUp Business Park – Rockwall",
     name: "ScaleUp Business Park – Rockwall",
+    sqftPublished: 53700,
     city: "Rockwall",
     locationLabel: "Rockwall, TX",
     addressPublished: "4156 N Goliad St, Rockwall, TX",
@@ -109,7 +123,10 @@ export const GARDNER_PROJECTS: GardnerProject[] = [
   },
   {
     id: "nabors-business-park",
+    osProjectKey: "nabors-business-park",
+    canonicalName: "Nabors Business Park",
     name: "Nabors Business Park",
+    sqftPublished: 75000,
     city: "Forney",
     locationLabel: "Forney, TX",
     addressPublished: "18514 FM 740, Forney, TX",
@@ -130,8 +147,11 @@ export const GARDNER_PROJECTS: GardnerProject[] = [
   },
   {
     id: "ikea-ikano-manufacturing",
-    name: "IKEA/Ikano Manufacturing Facility",
-    portfolioLabel: "2303 Beckleymeade Retail",
+    osProjectKey: "2303-beckleymeade",
+    canonicalName: "2303 Beckleymeade — IKEA / Ikano",
+    name: "2303 Beckleymeade — IKEA / Ikano",
+    aliases: ["IKEA / Ikano Manufacturing","IKEA/Ikano Manufacturing Facility","2303 Beckleymeade","2303 Beckleymeade Retail"],
+    sqftPublished: 87420,
     city: "Dallas",
     locationLabel: "Dallas, TX",
     addressPublished: "2303 Beckleymeade Ave, Dallas, TX 75232",
@@ -154,7 +174,10 @@ export const GARDNER_PROJECTS: GardnerProject[] = [
   },
   {
     id: "chisholm-square",
+    osProjectKey: "chisholm-square",
+    canonicalName: "Chisholm Square Mixed Use Development",
     name: "Chisholm Square Mixed Use Development",
+    sqftPublished: 48000,
     city: "McLendon-Chisholm",
     locationLabel: "McLendon-Chisholm, TX · State Highway 205",
     category: "Commercial",
@@ -175,7 +198,10 @@ export const GARDNER_PROJECTS: GardnerProject[] = [
   },
   {
     id: "providence-academy",
+    osProjectKey: "providence-academy",
+    canonicalName: "Providence Academy",
     name: "Providence Academy",
+    sqftPublished: 120000,
     city: "Royse City",
     locationLabel: "Royse City, TX · Sabine Creek Ranch",
     category: "Educational",
@@ -197,7 +223,10 @@ export const GARDNER_PROJECTS: GardnerProject[] = [
   },
   {
     id: "reserve-at-royse-city",
+    osProjectKey: "reserve-at-royse-city",
+    canonicalName: "The Reserve at Royse City",
     name: "The Reserve at Royse City",
+    sqftPublished: 50000,
     city: "Royse City",
     locationLabel: "Royse City, TX",
     addressPublished: "6723 I-30, Royse City, TX 75189",
@@ -220,7 +249,10 @@ export const GARDNER_PROJECTS: GardnerProject[] = [
   },
   {
     id: "sids-rd-ios",
+    osProjectKey: "sids-rd-ios",
+    canonicalName: "Sids Rd IOS",
     name: "Sids Rd IOS",
+    sqftPublished: null,
     city: "Rockwall",
     locationLabel: "Rockwall, TX",
     addressPublished: "955 Sids Rd, Rockwall, TX",
@@ -241,7 +273,11 @@ export const GARDNER_PROJECTS: GardnerProject[] = [
   },
   {
     id: "reserve-at-krugerville",
+    osProjectKey: "reserve-at-krugerville",
+    canonicalName: "The Reserve at Krugerville",
     name: "The Reserve at Krugerville",
+    aliases: ["Krugerville Development"],
+    sqftPublished: 40000,
     portfolioLabel: "Krugerville Development",
     city: "Krugerville",
     locationLabel: "Krugerville, TX · Highway 377",
@@ -264,7 +300,10 @@ export const GARDNER_PROJECTS: GardnerProject[] = [
   },
   {
     id: "tx-276-industrial-park",
+    osProjectKey: "tx-276-industrial-park",
+    canonicalName: "TX-276 Industrial Park",
     name: "TX-276 Industrial Park",
+    sqftPublished: 37500,
     city: "Royse City",
     locationLabel: "Royse City, TX · Highway 276",
     category: "Flex / Industrial",
@@ -283,7 +322,10 @@ export const GARDNER_PROJECTS: GardnerProject[] = [
   },
   {
     id: "southwest-mind-body-care",
+    osProjectKey: "southwest-mind-body-care",
+    canonicalName: "Southwest Mind and Body Care",
     name: "Southwest Mind and Body Care",
+    sqftPublished: 4200,
     city: "Dallas",
     locationLabel: "Dallas, TX · Medical District",
     category: "Medical",
@@ -302,7 +344,10 @@ export const GARDNER_PROJECTS: GardnerProject[] = [
   },
   {
     id: "premier-automotive",
+    osProjectKey: "premier-automotive",
+    canonicalName: "Premier Automotive",
     name: "Premier Automotive",
+    sqftPublished: 4000,
     city: "Greenville",
     locationLabel: "Greenville, TX",
     category: "Commercial",
@@ -321,7 +366,10 @@ export const GARDNER_PROJECTS: GardnerProject[] = [
   },
   {
     id: "anytime-fitness",
+    osProjectKey: "anytime-fitness",
+    canonicalName: "Anytime Fitness",
     name: "Anytime Fitness",
+    sqftPublished: 5000,
     city: "Commerce",
     locationLabel: "Commerce, TX",
     category: "Renovation",
@@ -341,7 +389,11 @@ export const GARDNER_PROJECTS: GardnerProject[] = [
   },
   {
     id: "the-mercantile",
+    osProjectKey: "the-mercantile",
+    canonicalName: "The Mercantile",
     name: "The Mercantile",
+    aliases: ["Mercantile Ridge Pointe Commercial Real Estate"],
+    sqftPublished: 5000,
     portfolioLabel: "Mercantile Ridge Pointe Commercial Real Estate",
     city: "Rockwall",
     locationLabel: "Rockwall, TX",
@@ -507,32 +559,44 @@ export const MASSING_STUDIES: MassingStudy[] = [
 export const TRADE_LAYERS: {
   id: TradeLayerId;
   label: string;
-  shortDesc: string;
-  colorHex: string;
+  shortLabel: string;
+  color: string;
+  description: string;
 }[] = [
   {
     id: "site",
-    label: "Site / Concrete",
-    shortDesc: "Slab-on-grade, parking, drives & site concrete",
-    colorHex: "#64748B",
+    label: "Site Pad",
+    shortLabel: "Site Pad",
+    color: "#64748B",
+    description: "Engineered site grading, drive aisles, fire lanes, perimeter curbing, and commercial parking pad.",
   },
   {
-    id: "structure",
-    label: "Structure",
-    shortDesc: "Primary framing & structural grid lines",
-    colorHex: "#38BDF8",
+    id: "concrete",
+    label: "Concrete & Tilt-Wall",
+    shortLabel: "Concrete",
+    color: "#B6A895",
+    description: "Reinforced foundations, heavy industrial floor slabs, truck aprons, and cast tilt-wall concrete piers.",
+  },
+  {
+    id: "steel",
+    label: "Structural Steel",
+    shortLabel: "Steel",
+    color: "#D8A85B",
+    description: "Wide-flange structural columns, primary steel girders, and clear-span open-web roof bar joists.",
   },
   {
     id: "shell",
-    label: "Shell / Exterior",
-    shortDesc: "Exterior wall panels, storefront glazing & overhead doors",
-    colorHex: "#D99B26",
+    label: "Exterior Shell",
+    shortLabel: "Shell",
+    color: "#94A3B8",
+    description: "Architectural insulated panels, glass storefront entries, grade-level bays, and dock-high overhead doors.",
   },
   {
     id: "roofMep",
-    label: "Roof / MEP",
-    shortDesc: "Roof deck, rooftop equipment & MEP distribution",
-    colorHex: "#34D399",
+    label: "Roof & MEP",
+    shortLabel: "Roof & MEP",
+    color: "#67B7DC",
+    description: "TPO commercial roof assembly, parapet coping, rooftop HVAC units, and mechanical/electrical rough-in.",
   },
 ];
 

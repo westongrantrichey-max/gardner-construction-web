@@ -35,7 +35,9 @@ interface CrossBrandIntakeProps {
   presetNonce?: number;
 }
 
-const CONTEX_URL = "https://captured-contexdevelopmentcom-3e3c58c6.base44.app/";
+import { buildGardnerOsLeadRollup, CONTEX_SISTER_SITE_URL } from "../lib/contexOsSync";
+
+const CONTEX_URL = CONTEX_SISTER_SITE_URL;
 
 function isStaticGithubPagesHost(): boolean {
   if (typeof window === "undefined") return false;
@@ -285,6 +287,21 @@ export const CrossBrandIntake: React.FC<CrossBrandIntakeProps> = ({
       mode: "dry_run",
       extra: {
         source_site: busEnvelope.source_site,
+        contexOsRollup: buildGardnerOsLeadRollup(
+          {
+            track: activeTrack.id,
+            name: fullName,
+            company,
+            email,
+            phone,
+            projectId: selectedProjectId || undefined,
+            projectName: selectedProject?.canonicalName,
+            osProjectKey: selectedProject?.osProjectKey,
+            notes: projectNotes,
+            planPackage: plan,
+          },
+          GARDNER_PROJECTS
+        ),
         ghlLocationId: busEnvelope.ghlLocationId,
         ownerEmail: busEnvelope.ownerEmail,
         routing,
@@ -308,7 +325,7 @@ export const CrossBrandIntake: React.FC<CrossBrandIntakeProps> = ({
   return (
     <section
       id="intake"
-      className="border-t border-white/[0.08] bg-obsidian py-20 sm:py-24"
+      className="border-t border-champagne/15 bg-obsidian py-24 sm:py-32"
     >
       <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
         {/* Clean editorial heading */}
@@ -317,7 +334,7 @@ export const CrossBrandIntake: React.FC<CrossBrandIntakeProps> = ({
             <span className="inline-block h-px w-6 bg-amberForge" />
             Pre-Construction &amp; Leasing Desk
           </p>
-          <h2 className="mt-3 font-display text-3xl font-bold tracking-tight text-white sm:text-4xl lg:text-[2.6rem]">
+          <h2 className="mt-3 font-serif text-4xl font-semibold tracking-tight text-alabaster sm:text-5xl">
             Start a Bid, Upload Plans, or Lease Space
           </h2>
           <p className="mt-3 text-sm leading-relaxed text-steelText sm:text-base">
