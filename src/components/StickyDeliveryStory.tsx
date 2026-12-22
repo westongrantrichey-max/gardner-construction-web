@@ -5,6 +5,7 @@ import { CONTEX_SISTER_SITE_URL } from "../lib/contexOsSync";
 
 interface DeliveryMilestone {
   num: string;
+  shortLabel: string;
   phase: string;
   title: string;
   summary: string;
@@ -18,6 +19,7 @@ interface DeliveryMilestone {
 const MILESTONES: DeliveryMilestone[] = [
   {
     num: "01",
+    shortLabel: "Pre-Con",
     phase: "Phase 01 · Mobilization",
     title: "Pre-Construction & Site Engineering",
     summary:
@@ -34,6 +36,7 @@ const MILESTONES: DeliveryMilestone[] = [
   },
   {
     num: "02",
+    shortLabel: "Concrete",
     phase: "Phase 02 · Substructure",
     title: "Concrete, Foundations & Tilt-Wall",
     summary:
@@ -50,6 +53,7 @@ const MILESTONES: DeliveryMilestone[] = [
   },
   {
     num: "03",
+    shortLabel: "Steel",
     phase: "Phase 03 · Vertical Shell",
     title: "Structural Steel & Architectural Envelope",
     summary:
@@ -66,6 +70,7 @@ const MILESTONES: DeliveryMilestone[] = [
   },
   {
     num: "04",
+    shortLabel: "Delivery",
     phase: "Phase 04 · Closeout & Leasing",
     title: "Turnkey Delivery & ConTex Leasing Handoff",
     summary:
@@ -233,7 +238,7 @@ export const StickyDeliveryStory: React.FC<StickyDeliveryStoryProps> = ({ onRequ
                         />
                       </div>
                       <p className="mt-1 truncate text-[11px] font-medium">
-                        {m.title.split(" ")[0]}
+                        {m.shortLabel}
                       </p>
                     </button>
                   );
@@ -287,7 +292,7 @@ export const StickyDeliveryStory: React.FC<StickyDeliveryStoryProps> = ({ onRequ
                     <img
                       src={milestone.frame}
                       alt={milestone.title}
-                      loading="lazy"
+                      loading="eager"
                       className="aspect-[16/9] w-full object-cover"
                     />
                   </div>
